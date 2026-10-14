@@ -6,123 +6,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [0.5.8] - September 26, 2026
 
-### Features
-- Centralized connectivity state tracker — reactive `window.connectivity` store with non-leaking `online`/`offline` listeners, a `subscribe()` API and a global `connectivity-changed` event, ready for the upcoming mobile List/Grid views.
-- Connection status alert badge — discrete toast announces connection drops ("You're offline — changes are saved locally") and recovery ("Back online") with zero desktop layout shift.
-- Mobile link slash command — typing " / " in the mobile editor opens the custom Link Insertion Modal through a ProseMirror `handleTextInput` plugin (#107).
-- Offline-aware save toasts — autosave and manual save read "Saved locally (Offline mode active)" while the connection is down (EN/ES).
-- Instant-LocalStorage persistence — every edit reaches `tabsData` immediately instead of waiting for tab switches or `beforeunload`; corrupt payloads degrade to an empty list instead of blanking the window.
-
-### Security fixes
-- astro 7.1.0 → 7.3.5 — clears the critical AVIF image-optimization RCE (GHSA-26w7-cxv4-gfx2) and base-path authorization bypass (GHSA-376h-93r7-7g6f) (#110).
-- vitest / @vitest/mocker 4.1.10 → 4.1.11 — clears path traversal / arbitrary file read via redirect mock (CVE-2026-84373) (#109).
-- devalue 5.8.1 → 5.9.4 (pinned via npm overrides) — clears DoS via malformed input (CVE-2026-81176) (#108).
-- `npm audit` footprint reduced from 9 to 0 active vulnerabilities, including the transitive `brace-expansion` advisory.
-
-### Bug fixes
-- Custom font cascade to the ProseMirror surface — `.ProseMirror` now consumes `var(--font-family-notes, …)` instead of a hardcoded stack (#104).
-- Autosave debounce event bubbling — the save-indicator input filter matches editor surfaces structurally (`closest(".tab-list__item--content")`) so keystrokes from the Milkdown child surface restart the 5 s countdown (#105).
-- Ctrl+S / Cmd+S manual save — case-insensitive key matching for Chromium's uppercase delivery, a dedicated `Meta+S` binding for macOS, and an immediate confirmation toast via `executeManualSave()` (#106).
-- autoEmptyLinesPlugin off-by-one — insert positions for trailing code blocks/quotes resolved past `doc.content.size`, silently skipping issue #85's empty paragraphs; positions corrected and unit-test mocks tightened to real ProseMirror resolve semantics.
-- `waitForAppReady` race — now waits for `milkdownEditor` readiness and falls back to the mobile bottom-bar create action when the desktop create button renders 0×0.
-
-### Testing
-- 27 new unit tests (connectivity store, offline save toast, connection status, font fallback) written TDD-first; autoEmptyLines suite hardened to 29 tests under strict position validation.
-- 7 new E2E offline tests (`e2e/offlinePreloading.spec.js`) exercising real `context.setOffline()` flows: store reactivity, indicator lifecycle, offline toast text, offline create→persist→reload.
-- Editor link spec aligned with the custom link modal (#87 removed the native prompt); toolbar visibility assertions hardened against post-mount reflow.
-- **920 total tests passing: 761 unit (Vitest, 35 files) + 159 E2E (Playwright), with the E2E suite verified against the production build preview.**
+### Added
+- Reactive window.connectivity store with clean subscription and a global connectivity-changed event; discrete status indicator on connection drops and recovery.
+- The save toast reads «Saved locally (Offline mode active)» for autosave and Ctrl+S/Cmd+S whenever the connection is down.
+- Every edit is written to LocalStorage immediately; corrupt payloads degrade to an empty list without breaking the app.
+- Remote fonts are skipped offline and recover silently; clipboard and protocol registration are guarded against rejections.
+- Typing “ / ” in the mobile editor opens the Link Insertion Modal (#107).
+- Case-insensitive matching for Chromium, Meta binding for macOS, and immediate confirmation (#106).
+- astro 7.3.5, vitest 4.1.11 and devalue 5.9.4: 0 active vulnerabilities (#108–#110).
+- 761 unit tests + 159 E2E verified against the production build, with a dedicated offline suite.
 
 ## [0.5.7] - September 21, 2026
 
-### Fixed
-- Code block renders inline when preceded by inline code — changed `pre { display: inline-flex }` to `display: block !important` (#84).
-- Missing empty paragraph after code block and blockquote insertion — enhanced `autoEmptyLinesPlugin` to handle `setBlockType` conversions (#85).
-- Replaced native `prompt()` with custom TomaNote modal for link insertion (`linkModal.js`) (#87).
-- Inserted links not clickable — added Ctrl/Cmd+click handler opens link in new tab via `window.open()` (#88).
-- Keyboard shortcuts intermittently fail — `init()` now removes old listener and clears shortcuts before re-registration to prevent duplicate keydown handlers (#89).
-- User-provided emoji intermittently replaced with random emoji on pin — `FloatingMenu.handlePinTab()` now delegates to `window.tabManager.pinTab()` (TabPinHandler) as single source of truth (#90).
-- Save indicator appears too fast (~300ms) — `trigger()` now calls `schedule()` instead of `show()` directly, respecting the 5000ms debounce (#92).
-- Link modal stale state — re-reads `view.state` inside async modal callbacks to prevent invalid ProseMirror transactions.
-- Link inserted without a prior selection rendered as plain text — `replaceSelectionWith()` now dispatches with `inheritMarks: false` so the link mark survives on empty selections and produces a real `<a>` node.
-- Tab context menu always showed "Pin Tab" — the `data-i18n` attribute is now synced to the state-specific key before `applyTranslations()` runs, so pinned tabs correctly display "Unpin Tab".
-- Formatting toolbar clipped buttons on short viewports (#86) — right sidebar tools now flow into adaptive multi-column layout below 900px viewport height, with no clipping and no vertical scrollbar.
-- Info page scroll bug — added `isInfoPage` prop to Layout.astro that overrides `overflow: hidden` on `<body>` and `#app-layout` for `/about`, `/privacy`, `/terms` routes.
+### Added
+- Code blocks render as true blocks, empty paragraph after insertions, clickable links with Ctrl/Cmd+click.
+- Replaced native prompt() with styled TomaNote dialog for link insertion; creates real <a> nodes even without a prior selection.
+- Context-menu Pin/Unpin labels now update dynamically based on the tab's pinned state.
+- Right sidebar wraps tools into multiple columns when viewport height shrinks, with no clipping (#86).
+- Fixed duplicate listener race condition on init().
+- Consolidated pin/unpin logic into TabPinHandler as single source of truth.
+- Debounce fixed: trigger() now respects the 5000ms limit.
+- Redesigned /about, /privacy, /terms with TomaNote design tokens.
+- Playwright tests for info pages, link validation, tab context menu, and responsive sidebar. 725 unit + 142 E2E = 867 total tests.
 
-### Changed
-- Consolidated duplicated pin/unpin logic into `TabPinHandler` — removed redundant `pinTab()`/`unpinTab()` from `lib/scripts/ui/floatingMenu.js` (#91).
-- Redesigned `/about`, `/privacy`, `/terms` pages using TomaNote design tokens (`--tn-*` CSS custom properties) instead of Tailwind utilities.
-- Created `src/styles/components/info-pages.scss` with complete design system for informational pages.
-
-### DevOps
-- Added `--legacy-peer-deps` to `npm ci` in CI, security, and deploy workflows to resolve `@vitest/coverage-v8` peer dependency conflicts with vitest v5.
-- Added explicit `permissions` blocks and `timeout-minutes` to CI and security workflows.
-- Created `.github/dependabot.yml` with weekly schedule, dependency grouping, and labels.
-- Hardened `sync-version.yml` with error handling, `git diff --cached --quiet` skip logic, and step summaries.
-
-### Testing
-- 55 new Vitest unit tests: dependency validation (11), keyboard shortcut dedup (10), emoji pin behavior (11), pin/unpin architecture (15), save indicator debounce (12).
-- 38 new Playwright E2E tests for info pages (status, scrolling, content, navigation, responsive, design system).
-- 5 new Playwright E2E tests for link node validation (href, underline, color, text content, empty-selection insertion).
-- 5 new Playwright E2E tests for tab context menu pin/unpin label lifecycle.
-- 5 new Playwright E2E tests for responsive right sidebar at restricted viewport heights.
-- 867 total tests passing: 725 unit (Vitest, 30 files) + 142 E2E (Playwright, 13 files).
-
-## [0.5.6] - September 4, 2026
+## [0.5.6] - September 2, 2026
 
 ### Added
-- Full Milkdown editor integration with ProseMirror-based Markdown editing.
-- Right sidebar with 12 formatting buttons (bold, italic, underline, headings, code, blockquote, lists, links).
-- Ctrl+B/I/U for formatting, Ctrl+Z/Y for undo/redo, Ctrl+S for save feedback.
-- Playwright E2E testing with 56 tests covering editor, UI, and persistence.
-- Auto-empty lines plugin for better cursor positioning around code blocks and blockquotes.
-- Pre-loaded command modules for synchronous editor command execution.
-
-### Changed
-- Replaced legacy contenteditable system with Milkdown/ProseMirror for Markdown tabs.
-- Dual format support: Markdown (Milkdown) and HTML (legacy) tabs coexist.
-- Code block styling with language labels, line numbers, and theme-aware colors.
-
-### Fixed
-- Schema context key mismatch (`schemaCtx` → `schemaCtx` slice) that crashed editor creation.
-- Stale state capture in `executeCommand` by pre-loading modules during init.
-- Position validation in `autoEmptyLinesPlugin` to prevent `RangeError: Position out of range`.
-- Tab restore not activating Milkdown editor after page reload.
-
-### Removed
-- Shiki dependency (evaluated and removed due to async timing issues with ProseMirror).
-- `marked` dependency (replaced by Milkdown).
-
-### Testing
-- 723 total tests: 667 unit tests (Vitest) + 56 E2E tests (Playwright).
-
-## [0.5.5] - August 28, 2026
-
-### Added
-- Three external link buttons (Blog, Report a Bug, Request a Feature) in the left sidebar, settings modal, and keyboard shortcuts help.
-- GitHub feature-request issue template with guided structure.
-- TomaNote Blog (blog.tomanote.app) — officially live with articles, changelogs, and productivity tips.
-
-### Changed
-- Sidebar and bottom bar icons now display white with a subtle tinted background on dark themes for better accessibility.
-
-### Fixed
-- Roadmap locale translations synced with updated roadmap-data.json.
-- Roadmap documentation links corrected.
-
-## [0.5.4] - August 19, 2026
-
-### Added
-- Context menu no longer suppresses native right-click outside tab areas and shows correct actions on tab label right-click.
-- The pin button now dynamically toggles between 'Pin Tab' and 'Unpin Tab' based on the active tab's pinned state.
-- New keyboard shortcuts for bold (Ctrl+B), italic (Ctrl+I), and underline (Ctrl+U) centralized in the shortcuts system.
-- Keyboard shortcut descriptions now display in the user's language instead of hardcoded English.
-- The close-tab confirmation dialog no longer shows Spanish inverted question marks in English.
-- New documentation button in the left sidebar linking to docs.tomanote.app.
-- Web Share Target API support — shared text automatically creates a new tab.
-- fast-uri bumped to ^3.1.5 to resolve CVE-2026-18446 vulnerability.
-- Official documentation site launched at docs.tomanote.app with usage guides, keyboard shortcuts reference, and full app documentation.
-- Direct access to documentation from the left sidebar button. Visit: https://docs.tomanote.app/
-- Expanded test coverage with fix for state pollution in formatting shortcut tests.
+- Full ProseMirror-based Markdown editor with CommonMark + GFM support (tables, images, links, code blocks).
+- Right sidebar with 12 buttons: bold, italic, underline, headings (H1-H3), code block, inline code, blockquote, bullet/ordered lists, and link.
+- Ctrl+B/I/U for formatting, Ctrl+Z/Y for undo/redo, Ctrl+S for save feedback, and 27 total registered shortcuts.
+- Styled code blocks with language labels, line numbers, and theme-aware colors. Dual format: Markdown (Milkdown) and HTML tabs coexist.
+- Underline plugin, heading toggle, undo/redo, context-menu integration, auto-empty lines around code blocks and blockquotes.
+- Left sidebar simplified to logo, search, help, and settings.
+- 56 Playwright E2E tests (editor, UI, persistence). 723 total tests: 667 unit + 56 E2E.
 
 ## [0.5.3] - August 10, 2026
 
@@ -138,15 +54,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - A 'Saved' indicator appears after you pause typing.
 - Ctrl+S shows instant save feedback.
 
-## [0.5.2] - August 1, 2026
-
-### Added
-- The command palette now shows your 3 most recently edited notes on open, sorted by last modified time.
-- Each tab tracks its last modified timestamp to sort recent notes, preserved on every save.
-- The command palette footer adapts to the device — keyboard hints on desktop and tap hints on touch screens.
-- Command palette text now uses the theme's text color with stronger font weights, readable across all themes.
-
 ### Previous Versions
+
+<details>
+<summary>[0.5.5] - August 28, 2026</summary>
+
+- Three new external link buttons in the sidebar, settings modal, and shortcuts help: Blog, Report a Bug, and Request a Feature.
+- New GitHub issue template for requesting features with guided structure.
+- The TomaNote blog (blog.tomanote.app) is officially live with articles, changelogs, and productivity tips.
+- Sidebar and bottom bar icons now display white with a subtle background on dark themes for better visibility.
+
+</details>
+
+<details>
+<summary>[0.5.4] - August 19, 2026</summary>
+
+- Context menu no longer suppresses native right-click outside tab areas and shows correct actions on tab label right-click.
+- The pin button now dynamically toggles between 'Pin Tab' and 'Unpin Tab' based on the active tab's pinned state.
+- New keyboard shortcuts for bold (Ctrl+B), italic (Ctrl+I), and underline (Ctrl+U) centralized in the shortcuts system.
+- Keyboard shortcut descriptions now display in the user's language instead of hardcoded English.
+- The close-tab confirmation dialog no longer shows Spanish inverted question marks in English.
+- New documentation button in the left sidebar linking to docs.tomanote.app.
+- Web Share Target API support — shared text automatically creates a new tab.
+- fast-uri bumped to ^3.1.5 to resolve CVE-2026-18446 vulnerability.
+- Official documentation site launched at docs.tomanote.app with usage guides, keyboard shortcuts reference, and full app documentation.
+- Direct access to documentation from the left sidebar button. Visit: https://docs.tomanote.app/
+- Expanded test coverage with fix for state pollution in formatting shortcut tests.
+
+</details>
 
 <details>
 <summary>[0.5.1] - July 30, 2026</summary>

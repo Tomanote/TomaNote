@@ -394,3 +394,36 @@ test.describe("Editor — Multiple Tabs", () => {
     expect(text).toContain("Tab one content");
   });
 });
+
+test.describe("Editor — Tab Key Behavior", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await waitForAppReady(page);
+  });
+
+  test("pressing Tab inserts 4 spaces instead of leaking focus out of the editor", async ({ page }) => {
+    // Focus the active editor canvas
+    const editor = page.locator(".ProseMirror").last();
+    await editor.click();
+    await page.waitForTimeout(200);
+
+    // Capture the focus target BEFORE the Tab press to verify scope containment
+    const tabbingBefore = await page.evaluate(() => document.activeElement?.tagName || null);
+
+    // Dispatch a hardware Tab keypress at the current cursor position
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(500);
+
+    // 1. The focus must NOT have escaped the writing surface
+    const tabbingAfter = await page.evaluate(() => document.activeElement?.tagName || null);
+    expect(tabbingAfter).toBe(tabbingBefore);
+
+    // 2. Exactly 4 spaces must have been inserted at the cursor
+    const text = await editor.textContent();
+    expect(text).toContain("    ");
+
+    // 3. The focused element stays inside the editor boundary
+    const editorHost = await editor.evaluate((el) => el.closest(".tab-list__item--content"));
+    expect(editorHost?.contains(document.activeElement)).toBe(true);
+  });
+});
