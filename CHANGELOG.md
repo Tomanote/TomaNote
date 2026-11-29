@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.9] - November 29, 2026
+
+### Added
+- Pinned notes keep their full title, wear the native TomaNote star and are separated from the rest by a rule; grid view stays hidden until 0.5.10.
+- Filter open notes by title or body as you type, with Enter opening the best match.
+- One tap commits the edit, saves, closes the full-screen writing surface and returns to the list without a page reload.
+- The editor spans the workspace down to the floating bottom bar, with no dead strip underneath.
+- The welcome state hides as soon as a note exists and returns when the list is empty again.
+- The support modal replaces the legacy tab submenu and Modo Zen moves to the left sidebar.
+- 801 unit tests + 181 E2E tests green, with a dedicated mobile list-mode E2E contract.
+
 ## [0.5.8] - September 26, 2026
 
 ### Added
@@ -15,19 +26,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Case-insensitive matching for Chromium, Meta binding for macOS, and immediate confirmation (#106).
 - astro 7.3.5, vitest 4.1.11 and devalue 5.9.4: 0 active vulnerabilities (#108–#110).
 - 761 unit tests + 159 E2E verified against the production build, with a dedicated offline suite.
-
-## [0.5.7] - September 21, 2026
-
-### Added
-- Code blocks render as true blocks, empty paragraph after insertions, clickable links with Ctrl/Cmd+click.
-- Replaced native prompt() with styled TomaNote dialog for link insertion; creates real <a> nodes even without a prior selection.
-- Context-menu Pin/Unpin labels now update dynamically based on the tab's pinned state.
-- Right sidebar wraps tools into multiple columns when viewport height shrinks, with no clipping (#86).
-- Fixed duplicate listener race condition on init().
-- Consolidated pin/unpin logic into TabPinHandler as single source of truth.
-- Debounce fixed: trigger() now respects the 5000ms limit.
-- Redesigned /about, /privacy, /terms with TomaNote design tokens.
-- Playwright tests for info pages, link validation, tab context menu, and responsive sidebar. 725 unit + 142 E2E = 867 total tests.
 
 ## [0.5.6] - September 2, 2026
 
@@ -55,6 +53,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Ctrl+S shows instant save feedback.
 
 ### Previous Versions
+
+<details>
+<summary>[0.5.7] - September 21, 2026</summary>
+
+- Code blocks render as true blocks, empty paragraph after insertions, clickable links with Ctrl/Cmd+click.
+- Replaced native prompt() with styled TomaNote dialog for link insertion; creates real <a> nodes even without a prior selection.
+- Context-menu Pin/Unpin labels now update dynamically based on the tab's pinned state.
+- Right sidebar wraps tools into multiple columns when viewport height shrinks, with no clipping (#86).
+- Fixed duplicate listener race condition on init().
+- Consolidated pin/unpin logic into TabPinHandler as single source of truth.
+- Debounce fixed: trigger() now respects the 5000ms limit.
+- Redesigned /about, /privacy, /terms with TomaNote design tokens.
+- Playwright tests for info pages, link validation, tab context menu, and responsive sidebar. 725 unit + 142 E2E = 867 total tests.
+
+</details>
 
 <details>
 <summary>[0.5.5] - August 28, 2026</summary>
