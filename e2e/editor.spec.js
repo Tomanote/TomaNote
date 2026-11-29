@@ -423,7 +423,10 @@ test.describe("Editor — Tab Key Behavior", () => {
     expect(text).toContain("    ");
 
     // 3. The focused element stays inside the editor boundary
-    const editorHost = await editor.evaluate((el) => el.closest(".tab-list__item--content"));
-    expect(editorHost?.contains(document.activeElement)).toBe(true);
+    // Evaluated in the page context — the Playwright runner (Node) has no `document`
+    const staysInsideEditor = await editor.evaluate(
+      (el) => el.closest(".tab-list__item--content")?.contains(document.activeElement) === true
+    );
+    expect(staysInsideEditor).toBe(true);
   });
 });
