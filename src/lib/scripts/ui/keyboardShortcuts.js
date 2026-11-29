@@ -17,10 +17,10 @@ export class KeyboardShortcuts {
   }
 
   async init() {
-    this.log("init() llamado. isDesktop =", this.isDesktop, "| matchMedia(pointer:fine) =", window.matchMedia?.("(pointer: fine)").matches);
+    this.log("init() called. isDesktop =", this.isDesktop, "| matchMedia(pointer:fine) =", window.matchMedia?.("(pointer: fine)").matches);
 
     if (!this.isDesktop) {
-      this.log("❌ ABORTANDO init — isDesktop es false. No se registrará keydown.");
+      this.log("❌ ABORTING init — isDesktop is false. Keydown will not be registered.");
       return this;
     }
 
@@ -33,11 +33,11 @@ export class KeyboardShortcuts {
     this.shortcuts = [];
 
     this.registerDefaults();
-    this.log("✅ registerDefaults() ejecutado. Shortcuts registrados:", this.shortcuts.length);
+    this.log("✅ registerDefaults() executed. Registered shortcuts:", this.shortcuts.length);
 
     this.boundHandler = (e) => this.handleKeydown(e);
     document.addEventListener("keydown", this.boundHandler, { capture: true });
-    this.log("✅ addEventListener registrado con capture: true");
+    this.log("✅ addEventListener registered with capture: true");
 
     return this;
   }
@@ -68,7 +68,7 @@ export class KeyboardShortcuts {
     for (const s of this.shortcuts) {
       if (!this.matchesKey(e, s)) {
         if (s.key === e.key) {
-          this.log("⚡ Key coincide pero modifiers NO:", s.label || s.key, "modifiers esperados:", JSON.stringify(s.modifiers), "| estado real:", { ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey, metaKey: e.metaKey, location: e.location });
+          this.log("⚡ Key matches but modifiers do not:", s.label || s.key, "expected modifiers:", JSON.stringify(s.modifiers), "| actual state:", { ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey, metaKey: e.metaKey, location: e.location });
         }
         continue;
       }
@@ -460,6 +460,61 @@ export class KeyboardShortcuts {
         }
       },
     });
+
+    // --- Shift+Tab: Reverse indentation (outdent) on active text line
+    // Removes up to 4 leading spaces from the current line so the block shifts
+    // left, mirroring VSCode-style reverse indentation. Safe for Markdown,
+    // GFM, and legacy text tabs.
+    this.registerShortcut({
+      key: "Tab",
+      modifiers: { shift: true, ctrl: false, alt: false, meta: false },
+      label: "Shift+Tab",
+      description: "shortcuts.desc.reverseIndent",
+      category: "editor",
+      handler: (e) => {
+        // Prevent the native browser reverse focus shift out of the writing surface
+        e.preventDefault();
+
+        // Operator: target the active tab element directly (avoid stale closure)
+        const activeInput = document.querySelector('.tab-list input[type="radio"]:checked');
+        if (!activeInput) return true;
+
+        const tabElement = activeInput.closest(".tab-list__item");
+        if (!tabElement) return true;
+
+        // Only intercept for legacy text blocks (prose content)
+        if (tabElement.dataset?.format !== "text") {
+          return true;
+        }
+
+        // Load the active ProseMirror view for the active tab
+        const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
+        if (!activeView) return true;
+
+        try {
+          // Resolve the cursor position and walk back to the start of the line
+          const { selection, doc } = activeView.state;
+          const $from = selection.$from;
+          $from.goBlockStart();
+
+          // Read the raw text from line start up to the cursor origin
+          const raw = doc.textBetween($from.start(), selection.from, "\n", " ");
+          const leading = raw.match(/^\s*/)?.[0] || "";
+
+          // Remove at most 4 leading spaces from the target position
+          const toDelete = leading.slice(0, 4);
+          if (!toDelete) return true;
+
+          const tr = activeView.state.tr;
+          tr.delete($from.start(), $from.start() + toDelete.length);
+          activeView.dispatch(tr);
+        } catch (_) {
+          // Silent guard: never corrupt the prose layer on offset errors
+        }
+
+        return true;
+      },
+    });
   }
 
   // ===== FORMAT COMMAND ROUTING =====
@@ -524,7 +579,7 @@ export class KeyboardShortcuts {
 
     const editingLabel = document.querySelector('label[contenteditable="true"]');
     if (editingLabel) {
-      this.log("Modo de edición activo - saliendo del modo edición");
+      this.log("Editing mode active — exiting editing mode");
       editingLabel.removeAttribute("contenteditable");
       if (window.tabManager?.saveTabs) {
         window.tabManager.saveTabs();
@@ -534,7 +589,7 @@ export class KeyboardShortcuts {
 
     const activeTab = document.querySelector('.tab-list input[type="radio"]:checked');
     if (activeTab) {
-      this.log("Cerrando pestaña activa");
+      this.log("Closing active tab");
       activeTab.checked = false;
       document.dispatchEvent(new CustomEvent("tabsChanged"));
     }

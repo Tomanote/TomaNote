@@ -63,11 +63,81 @@
       }
     },
     {
-      "id": "release-058",
+      "id": "release-059",
       "type": "current",
+      "versionNumber": "0.5.9",
+      "date": "2026-11-29",
+      "isCurrent": true,
+      "isNext": false,
+      "items": {
+        "es": [
+          {
+            "summary": "Modo lista móvil",
+            "description": "Las notas fijadas conservan su título completo, llevan la estrella nativa de TomaNote y quedan separadas del resto por una línea divisoria; la cuadrícula sigue oculta hasta 0.5.10."
+          },
+          {
+            "summary": "Búsqueda móvil en vivo",
+            "description": "Filtrado de notas abiertas por título o por cuerpo mientras escribes, con Enter abriendo la mejor coincidencia."
+          },
+          {
+            "summary": "Botón de regreso inmersivo",
+            "description": "Un toque confirma la edición, guarda, cierra el espacio de escritura a pantalla completa y vuelve a la lista sin recargar la página."
+          },
+          {
+            "summary": "Superficie de escritura a altura completa",
+            "description": "El editor ocupa el área de trabajo hasta la barra inferior flotante, sin franja muerta debajo."
+          },
+          {
+            "summary": "Estado vacío que se aparta",
+            "description": "El estado de bienvenida se oculta en cuanto existe una nota y reaparece cuando la lista vuelve a estar vacía."
+          },
+          {
+            "summary": "Barra inferior renovada",
+            "description": "El modal de soporte sustituye al submenú heredado de pestañas y Modo Zen pasa a la barra lateral izquierda."
+          },
+          {
+            "summary": "Tests",
+            "description": "801 tests unitarios + 181 E2E en verde, con un contrato E2E dedicado al modo lista móvil."
+          }
+        ],
+        "en": [
+          {
+            "summary": "Mobile list mode",
+            "description": "Pinned notes keep their full title, wear the native TomaNote star and are separated from the rest by a rule; grid view stays hidden until 0.5.10."
+          },
+          {
+            "summary": "Live mobile search",
+            "description": "Filter open notes by title or body as you type, with Enter opening the best match."
+          },
+          {
+            "summary": "Immersive back control",
+            "description": "One tap commits the edit, saves, closes the full-screen writing surface and returns to the list without a page reload."
+          },
+          {
+            "summary": "Full-height writing surface",
+            "description": "The editor spans the workspace down to the floating bottom bar, with no dead strip underneath."
+          },
+          {
+            "summary": "Welcome art that yields",
+            "description": "The welcome state hides as soon as a note exists and returns when the list is empty again."
+          },
+          {
+            "summary": "Renewed bottom bar",
+            "description": "The support modal replaces the legacy tab submenu and Modo Zen moves to the left sidebar."
+          },
+          {
+            "summary": "Testing",
+            "description": "801 unit tests + 181 E2E tests green, with a dedicated mobile list-mode E2E contract."
+          }
+        ]
+      }
+    },
+    {
+      "id": "release-058",
+      "type": "previous",
       "versionNumber": "0.5.8",
       "date": "2026-09-26",
-      "isCurrent": true,
+      "isCurrent": false,
       "isNext": false,
       "items": {
         "es": [
@@ -142,11 +212,13 @@
     },
     {
       "id": "release-057",
-      "type": "previous",
+      "type": "old",
       "versionNumber": "0.5.7",
       "date": "2026-09-21",
       "isCurrent": false,
       "isNext": false,
+      "isOld": true,
+      "showInTab": false,
       "items": {
         "es": [
           {

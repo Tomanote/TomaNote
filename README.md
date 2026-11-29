@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-0.5.8-blue.svg)
+![Version](https://img.shields.io/badge/version-0.5.9-blue.svg)
 ![License](https://img.shields.io/badge/license-AGPL%20v3-green.svg)
 ![Status](https://img.shields.io/badge/status-active-success.svg)
 ![Mobile](https://img.shields.io/badge/mobile-responsive-success)
@@ -19,6 +19,22 @@ TomaNote is a modern, minimalist notepad that runs directly in your browser. No 
 
 > Want to see what's coming next?
 > Check the **Roadmap** inside the app at [tomanote.app](https://tomanote.app) ✨
+
+## 🚀 What's new — v0.5.9
+
+Mobile list mode: the beta top bar graduates into a real writing workflow, with a list you can pin, search and leave without losing a keystroke. Grid view stays gated until 0.5.10.
+
+### ✨ Features
+- **Pinned notes in list mode** — pinned notes keep their full title, wear the native TomaNote star and sit above a rule that separates them from the rest
+- **Live mobile search** — filter open notes by title or body as you type, with Enter opening the best match
+- **Immersive back control** — one tap commits the edit, saves, closes the full-screen workspace and returns to the list without a reload
+- **Full-height writing surface** — the editor spans the workspace down to the floating bottom bar, with no dead strip underneath
+- **Welcome art that yields** — the doodle card disappears as soon as the list holds a note and returns when the list is empty
+- **Support in the bottom bar** — the support modal replaces the legacy tab submenu; Modo Zen lives in the left sidebar
+- **Grid stays gated** — the List/Grid toggles remain hidden and inert until 0.5.10
+
+### 🧪 Testing
+- **801 unit tests + 181 E2E tests** green, including a dedicated mobile list-mode contract
 
 ## 🚀 What's new — v0.5.8
 

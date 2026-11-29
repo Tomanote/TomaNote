@@ -1,6 +1,6 @@
 # AI Context — TomaNote
 
-> **Last updated**: 2026-09-26 | **Version**: 0.5.8 | **Branch**: dev (0.5.8 merged)
+> **Last updated**: 2026-11-29 | **Version**: 0.5.9 | **Branch**: milestone-0.5.9.1 (PR to dev pending)
 
 ---
 
@@ -88,14 +88,25 @@ src/
 
 | Field              | Value                                         |
 | ------------------ | --------------------------------------------- |
-| Production version | 0.5.8 (PR dev → master pending human review)  |
-| Active branch      | `dev` (0.5.8 merged; tag v0.5.8 created)      |
+| Production version | 0.5.8 (live) — 0.5.9 is the release candidate on `milestone-0.5.9.1` |
+| Active branch      | `milestone-0.5.9.1` (0.5.9 mobile list mode)   |
 | Default branch     | `master`                                      |
-| Tests (unit)       | 761 passing (35 files, Vitest)                |
-| Tests (E2E)        | 159 passing (17 files, Playwright, vs prod build) |
-| Tests (total)      | 920                                           |
+| Tests (unit)       | 801 passing (39 files, Vitest)                |
+| Tests (E2E)        | 181 collected (18 files, Playwright)          |
+| Tests (total)      | 982                                           |
 | Test framework     | Vitest + jsdom + Playwright + @testing-library |
 | Security audit     | 0 vulnerabilities (`npm audit`)               |
+
+**Baseline note (release branches)**: `dev` currently carries **761 unit + 159 E2E**; merging `milestone-0.5.9.1` into `dev` replaces those with **801 unit + 181 E2E**. Treat any count below that as a regression on this branch.
+
+### Roadmap after 0.5.9
+
+| Version | Scope |
+| ------- | ----- |
+| 0.5.10 | Mobile Grid view + additions (the archived grid work lives on `milestone-0.5.10-wip` and must be ported to `src/features/top-bar/`) |
+| 0.5.11 | Service worker + offline flow (build wiring landed as `436402a`; PR #147 stays blocked until 0.5.9 is live) |
+| 0.5.12 | Audit (repo-wide CRLF normalization, dead-code sweep, accessibility pass) |
+| 0.6.0 | Big roadmap + SEO |
 
 ---
 
