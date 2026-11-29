@@ -14,5 +14,28 @@
         width: 100%;
       }
     }
+
+    // Pinned rows keep their title in list mode: the star is an inline marker
+    // pinned to the left edge of the title instead of the desktop star-only
+    // sliver (TabList.scss collapses pinned rows >=768px only).
+    &__item.pinned label span {
+      padding-left: 20px;
+
+      .tn-pinned-star {
+        position: absolute !important;
+        top: 50% !important;
+        left: 4px !important;
+        transform: translateY(-50%) !important;
+      }
+    }
+
+    // Boundary between the pinned block and the rest of the list. Injected by
+    // features/top-bar/mobilePinnedSeparator.js and removed on desktop.
+    .tn-pinned-separator {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid var(--tn-theme-secondary);
+      margin: 0;
+    }
   }
 }

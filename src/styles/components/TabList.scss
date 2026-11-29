@@ -20,14 +20,6 @@
           display: flex !important;
         }
 
-        @media (min-width: 768px) {
-          width: 40px !important;
-
-          button {
-            display: none !important;
-          }
-        }
-
         border-radius: 5px;
         overflow: hidden;
         transition: ease-in-out .3s all;
@@ -38,18 +30,35 @@
           background-color: var(--tn-theme-secondary);
         }
 
+        // The title stays readable on every viewport: the star is an overlay
+        // on desktop and an inline marker in mobile list mode
+        // (see features/top-bar/TopBarMobile.scss).
         span {
           position: relative;
-          color: transparent !important;
           z-index: 1;
+        }
 
-          &::before {
-            content: attr(data-emoji);
-            position: absolute;
-            top: 50%;
-            left: 10px;
-            transform: translate(-50%, -50%);
-            color: white;
+        // Desktop only: the pinned row collapses to the star-only sliver —
+        // the title text is hidden and the star takes the legacy emoji slot.
+        // Mobile list mode must never inherit this (0.5.9).
+        @media (min-width: 768px) {
+          width: 40px !important;
+
+          button {
+            display: none !important;
+          }
+
+          span {
+            color: transparent !important;
+
+            &::before {
+              content: attr(data-emoji);
+              position: absolute;
+              top: 50%;
+              left: 10px;
+              transform: translate(-50%, -50%);
+              color: white;
+            }
           }
         }
       }

@@ -1,12 +1,13 @@
 // src/features/top-bar/topBarMobile.js
 // Milestone 0.5.9.1 (Mobile Beta) — TopBarMobile orchestrator.
 //
-// One lifecycle owner for the three logical controllers that ride on top of
+// One lifecycle owner for the four logical controllers that ride on top of
 // the developer's handwritten markup (TopBarMobile.astro / TopBarMobile.scss):
 //
-//   • MobileSearch     — live title/body filter + List/Grid checkbox beta gate
-//   • MobileNoteNav    — the mobile-only immersive back control
-//   • MobileRowLayout  — uniform row height distribution in mobile list mode
+//   • MobileSearch           — live title/body filter + List/Grid checkbox beta gate
+//   • MobileNoteNav          — the mobile-only immersive back control
+//   • MobileRowLayout        — uniform row height distribution in mobile list mode
+//   • MobilePinnedSeparator  — the pinned/unpinned boundary rule in list mode
 //
 // Every controller degrades to a no-op when its markup is absent, so this
 // module is safe to boot on desktop, in tests and in partial mounts.
@@ -15,6 +16,7 @@ import { devLogger } from "../../lib/scripts/utils/devLogger.js";
 import { MobileSearch } from "./mobileSearch.js";
 import { MobileNoteNav } from "./mobileNoteNav.js";
 import { MobileRowLayout } from "./mobileRowLayout.js";
+import { MobilePinnedSeparator } from "./mobilePinnedSeparator.js";
 
 export class TopBarMobileController {
   constructor(options = {}) {
@@ -23,6 +25,7 @@ export class TopBarMobileController {
     this.search = null;
     this.noteNav = null;
     this.rowLayout = null;
+    this.pinnedSeparator = null;
     this.initialized = false;
   }
 
@@ -35,8 +38,14 @@ export class TopBarMobileController {
     this.search = new MobileSearch({ debug: this.options.debug });
     this.noteNav = new MobileNoteNav({ debug: this.options.debug });
     this.rowLayout = new MobileRowLayout({ debug: this.options.debug });
+    this.pinnedSeparator = new MobilePinnedSeparator({ debug: this.options.debug });
 
-    for (const controller of [this.search, this.noteNav, this.rowLayout]) {
+    for (const controller of [
+      this.search,
+      this.noteNav,
+      this.rowLayout,
+      this.pinnedSeparator,
+    ]) {
       try {
         await controller.init();
       } catch (error) {
@@ -53,9 +62,11 @@ export class TopBarMobileController {
     this.search?.destroy();
     this.noteNav?.destroy();
     this.rowLayout?.destroy();
+    this.pinnedSeparator?.destroy();
     this.search = null;
     this.noteNav = null;
     this.rowLayout = null;
+    this.pinnedSeparator = null;
     this.initialized = false;
   }
 }
