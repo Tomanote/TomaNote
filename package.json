@@ -1,7 +1,7 @@
 {
   "name": "notepad-astro",
   "type": "module",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "scripts": {
     "sync:roadmap": "node scripts/sync-roadmap-locales.cjs",
     "changelog": "node scripts/generate-changelog.cjs",
@@ -15,6 +15,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:fast": "playwright test --workers=4 --reporter=line",
     "coverage": "vitest run --coverage",
     "release": "standard-version",
     "release:minor": "standard-version --release-as minor",

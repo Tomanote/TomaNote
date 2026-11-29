@@ -5,7 +5,7 @@
 .tab-list {
   width: 100%;
 
-  // Mobile: full height para que el contenido pueda hacer scroll
+  // Mobile: full height so the content can scroll
   @include mix.respond-to('md') {
     width: unset;
   }
@@ -15,32 +15,50 @@
     &.pinned {
 
       label {
+
+        button {
+          display: flex !important;
+        }
+
         border-radius: 5px;
-        width: 40px;
         overflow: hidden;
         transition: ease-in-out .3s all;
         padding: 7px 5px 5px 10px;
+        width: 100%;
 
         &:hover {
           background-color: var(--tn-theme-secondary);
         }
 
-        button {
-          display: none !important;
-        }
-
+        // The title stays readable on every viewport: the star is an overlay
+        // on desktop and an inline marker in mobile list mode
+        // (see features/top-bar/TopBarMobile.scss).
         span {
           position: relative;
-          color: transparent !important;
           z-index: 1;
+        }
 
-          &::before {
-            content: attr(data-emoji);
-            position: absolute;
-            top: 50%;
-            left: 10px;
-            transform: translate(-50%, -50%);
-            color: white;
+        // Desktop only: the pinned row collapses to the star-only sliver —
+        // the title text is hidden and the star takes the legacy emoji slot.
+        // Mobile list mode must never inherit this (0.5.9).
+        @media (min-width: 768px) {
+          width: 40px !important;
+
+          button {
+            display: none !important;
+          }
+
+          span {
+            color: transparent !important;
+
+            &::before {
+              content: attr(data-emoji);
+              position: absolute;
+              top: 50%;
+              left: 10px;
+              transform: translate(-50%, -50%);
+              color: white;
+            }
           }
         }
       }
@@ -50,6 +68,16 @@
       font-family: var(--font-family-notes, var(--font-family-default));
       font-weight: normal;
       height: calc(var(--content-height) - 27px);
+      padding-top: 2rem;
+
+      // Mobile list mode: the writing surface spans everything between the
+      // top of the workspace and the floating bottom bar — viewport minus the
+      // bar, its bottom margin and the surface's own top offset. `dvh` keeps it
+      // correct while browser chrome collapses; the 56px is the bar's fixed
+      // height (features/bottom-bar/bottom-bar.scss).
+      @media (max-width: 768px) {
+        height: calc(100dvh - 56px - env(safe-area-inset-bottom, 0px) - 24px);
+      }
 
       @media (min-width: 768px) {
         height: 93dvh;
@@ -150,6 +178,7 @@
 
           button:hover {
             background-color: color.adjust(vars.$tn-theme-primary-dark, $lightness: 50%);
+            border: 1px solid var(--tn-theme-contrast);
           }
         }
       }

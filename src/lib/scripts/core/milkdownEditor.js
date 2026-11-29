@@ -32,6 +32,7 @@ export class MilkdownEditor {
       const { history } = await import("@milkdown/kit/prose/history");
       const proseHistory = $prose(() => history());
       const { autoEmptyLines } = await import("./plugins/autoEmptyLinesPlugin.js");
+      const { tabIndent } = await import("./plugins/tabIndentPlugin.js");
 
       // Mobile slash command plugin (issue #107): " / " opens the link modal.
       // Implemented as a ProseMirror input handler so the trigger characters are
@@ -51,7 +52,7 @@ export class MilkdownEditor {
       const { TextSelection, Plugin } = await import("@milkdown/kit/prose/state");
       const { undo, redo } = await import("@milkdown/kit/prose/history");
 
-      this._modules = { commonmark, gfm, tooltipFactory, nord, underline, proseHistory, autoEmptyLines, mobileSlashLinkPlugin, editorViewCtx, toggleMark, wrapIn, lift, TextSelection, undo, redo };
+      this._modules = { commonmark, gfm, tooltipFactory, nord, underline, proseHistory, autoEmptyLines, tabIndent, mobileSlashLinkPlugin, editorViewCtx, toggleMark, wrapIn, lift, TextSelection, undo, redo };
       this._initialized = true;
 
       this.log("✅ MilkdownEditor initialized — modules pre-loaded");
@@ -98,7 +99,7 @@ export class MilkdownEditor {
     }
 
     const { Editor, defaultValueCtx, rootCtx } = await import("@milkdown/kit/core");
-    const { commonmark, gfm, tooltipFactory, nord, underline, proseHistory, autoEmptyLines, mobileSlashLinkPlugin } = this._modules;
+    const { commonmark, gfm, tooltipFactory, nord, underline, proseHistory, autoEmptyLines, tabIndent, mobileSlashLinkPlugin } = this._modules;
 
     this.log(`📝 Creating editor for ${tabId}, container:`, container?.tagName, container?.className?.substring(0, 50));
 
@@ -113,6 +114,7 @@ export class MilkdownEditor {
         .use(gfm)
         .use(proseHistory)
         .use(autoEmptyLines)
+        .use(tabIndent)
         .use(mobileSlashLinkPlugin)
         .use(tooltipFactory("tomanote-tooltip"))
         .use(underline)
