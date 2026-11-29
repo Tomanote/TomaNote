@@ -70,8 +70,13 @@
       height: calc(var(--content-height) - 27px);
       padding-top: 2rem;
 
+      // Mobile list mode: the writing surface spans everything between the
+      // top of the workspace and the floating bottom bar — viewport minus the
+      // bar, its bottom margin and the surface's own top offset. `dvh` keeps it
+      // correct while browser chrome collapses; the 56px is the bar's fixed
+      // height (features/bottom-bar/bottom-bar.scss).
       @media (max-width: 768px) {
-        height: calc(var(--content-height) + 15px);
+        height: calc(100dvh - 56px - env(safe-area-inset-bottom, 0px) - 24px);
       }
 
       @media (min-width: 768px) {
