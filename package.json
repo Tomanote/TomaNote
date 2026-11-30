@@ -33,6 +33,7 @@
     "@milkdown/theme-nord": "^7.23.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "prismjs": "^1.30.0",
     "sass": "^1.108.2",
     "sortablejs": "^1.15.7",
     "tailwindcss": "^4.0.16",
