@@ -8,7 +8,7 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 };
-global.localStorage = localStorageMock;
+vi.stubGlobal("localStorage", localStorageMock);
 
 // Mock window.i18n for deterministic tests
 const i18nMock = {
@@ -25,7 +25,7 @@ const i18nMock = {
   has: vi.fn((key) => ["tab.new", "tab.delete-confirm"].includes(key)),
   initialized: true,
 };
-global.window = { i18n: i18nMock };
+vi.stubGlobal("window", { i18n: i18nMock });
 
 // Mock DOM elements
 const mockTabList = {

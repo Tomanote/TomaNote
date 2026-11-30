@@ -43,14 +43,14 @@
     "@emnapi/runtime": "^1.11.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@vitest/coverage-v8": "^5.1.1",
     "gh-pages": "^6.3.0",
     "jsdom": "^31.0.1",
     "standard-version": "^9.5.0",
     "terser": "^5.51.3",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "devalue": "^5.9.1",

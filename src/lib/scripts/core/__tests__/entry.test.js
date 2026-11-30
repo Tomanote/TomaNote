@@ -37,18 +37,14 @@ vi.mock("../../utils/domHelpers.js", () => ({
 }));
 
 describe("entry.js", () => {
-  let originalWindow;
-  let originalDocument;
   let originalConsole;
 
   beforeEach(() => {
     // save originals
-    originalWindow = global.window;
-    originalDocument = global.document;
     originalConsole = global.console;
 
     // Basic Mock of window and document
-    global.window = {
+    vi.stubGlobal("window", {
       fontManager: null,
       themeManager: null,
       tabManager: null,
@@ -57,8 +53,8 @@ describe("entry.js", () => {
       addEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
-    };
-    global.document = {
+    });
+    vi.stubGlobal("document", {
       querySelector: vi.fn(),
       getElementById: vi.fn(),
       addEventListener: vi.fn(),
@@ -74,7 +70,7 @@ describe("entry.js", () => {
         style: {},
         appendChild: vi.fn(),
       }),
-    };
+    });
     global.console = {
       warn: vi.fn(),
       log: vi.fn(),
@@ -84,16 +80,15 @@ describe("entry.js", () => {
 
   afterEach(() => {
     // Restore
-    global.window = originalWindow;
-    global.document = originalDocument;
+    vi.unstubAllGlobals();
     global.console = originalConsole;
     vi.clearAllMocks();
   });
 
   describe("initNotepad", () => {
     it("should do nothing in non-browser environment", async () => {
-      delete global.window;
-      delete global.document;
+      vi.stubGlobal("window", undefined);
+      vi.stubGlobal("document", undefined);
 
       await initNotepad();
 

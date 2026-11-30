@@ -24,7 +24,7 @@ describe("FloatingMenu", () => {
       querySelector: vi.fn(),
     };
 
-    global.document = {
+    vi.stubGlobal("document", {
       querySelector: vi.fn().mockImplementation((selector) => {
         if (selector === ".tn-navbar") return mockFloatingMenu;
         if (selector === ".tab-list") return mockTabList;
@@ -58,7 +58,7 @@ describe("FloatingMenu", () => {
         removeAttribute: vi.fn(),
         className: "",
       })),
-    };
+    });
 
     global.CustomEvent = class CustomEvent {
       constructor(type, options) {
@@ -75,6 +75,7 @@ describe("FloatingMenu", () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe("updateButtonStates", () => {
@@ -163,11 +164,11 @@ describe("FloatingMenu", () => {
     it("You must call deleteTabElement from tabManager", () => {
       const mockTabElement = {};
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           deleteTabElement: vi.fn(),
         },
-      };
+      });
 
       floatingMenu.handleDeleteTab(mockTabElement);
 
@@ -177,7 +178,7 @@ describe("FloatingMenu", () => {
     it("should not be call deleteTabElement if tabManager is unavailable", () => {
       const mockTabElement = {};
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.handleDeleteTab(mockTabElement);
     });
@@ -189,12 +190,12 @@ describe("FloatingMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(false) },
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           pinTab: vi.fn(),
           unpinTab: vi.fn(),
         },
-      };
+      });
 
       floatingMenu.handlePinTab(mockTabElement);
 
@@ -207,12 +208,12 @@ describe("FloatingMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(true) },
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           pinTab: vi.fn(),
           unpinTab: vi.fn(),
         },
-      };
+      });
 
       floatingMenu.handlePinTab(mockTabElement);
 
@@ -225,7 +226,7 @@ describe("FloatingMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(false) },
       };
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       expect(() => floatingMenu.handlePinTab(mockTabElement)).not.toThrow();
     });
@@ -256,11 +257,11 @@ describe("FloatingMenu", () => {
         querySelector: vi.fn().mockReturnValue(mockEditButton),
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           startEditingTabName: vi.fn(),
         },
-      };
+      });
 
       floatingMenu.handleEditNameTab(mockTabElement);
 
@@ -272,7 +273,7 @@ describe("FloatingMenu", () => {
         querySelector: vi.fn().mockReturnValue({}),
       };
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.handleEditNameTab(mockTabElement);
     });
@@ -282,11 +283,11 @@ describe("FloatingMenu", () => {
         querySelector: vi.fn().mockReturnValue(null),
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           startEditingTabName: vi.fn(),
         },
-      };
+      });
 
       floatingMenu.handleEditNameTab(mockTabElement);
 
@@ -296,9 +297,9 @@ describe("FloatingMenu", () => {
 
   describe("handleBottomBarAction - search", () => {
     it("should open command palette when action is search", () => {
-      global.window = {
+      vi.stubGlobal("window", {
         commandPalette: { open: vi.fn() },
-      };
+      });
 
       floatingMenu.closeBottomBarSubmenus = vi.fn();
       floatingMenu.log = vi.fn();
@@ -309,9 +310,9 @@ describe("FloatingMenu", () => {
     });
 
     it("should close bottom bar submenus after search action", () => {
-      global.window = {
+      vi.stubGlobal("window", {
         commandPalette: { open: vi.fn() },
-      };
+      });
 
       floatingMenu.closeBottomBarSubmenus = vi.fn();
       floatingMenu.log = vi.fn();
@@ -322,9 +323,9 @@ describe("FloatingMenu", () => {
     });
 
     it("should not require an active editor for search", () => {
-      global.window = {
+      vi.stubGlobal("window", {
         commandPalette: { open: vi.fn() },
-      };
+      });
 
       floatingMenu.getActiveEditable = vi.fn().mockReturnValue(null);
       floatingMenu.closeBottomBarSubmenus = vi.fn();
@@ -342,7 +343,7 @@ describe("FloatingMenu", () => {
       const mockShowModal = vi.fn();
       global.document.querySelector = vi.fn().mockReturnValue({ showModal: mockShowModal });
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.closeBottomBarSubmenus = vi.fn();
       floatingMenu.log = vi.fn();
@@ -356,7 +357,7 @@ describe("FloatingMenu", () => {
     it("should close bottom bar submenus after settings action", () => {
       global.document.querySelector = vi.fn().mockReturnValue({ showModal: vi.fn() });
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.closeBottomBarSubmenus = vi.fn();
       floatingMenu.log = vi.fn();
@@ -369,7 +370,7 @@ describe("FloatingMenu", () => {
     it("should not require an active editor for settings", () => {
       global.document.querySelector = vi.fn().mockReturnValue({ showModal: vi.fn() });
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.getActiveEditable = vi.fn().mockReturnValue(null);
       floatingMenu.closeBottomBarSubmenus = vi.fn();
@@ -384,7 +385,7 @@ describe("FloatingMenu", () => {
     it("should handle missing settings modal gracefully", () => {
       global.document.querySelector = vi.fn().mockReturnValue(null);
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       floatingMenu.closeBottomBarSubmenus = vi.fn();
       floatingMenu.log = vi.fn();

@@ -85,13 +85,12 @@ describe("I18nManager - Init", () => {
   });
 
   it("init() should not break in SSR (window undefined)", () => {
-    const originalWindow = global.window;
-    global.window = undefined;
+    vi.stubGlobal("window", undefined);
 
     // Should not throw error
     expect(() => i18n.init()).not.toThrow();
 
-    global.window = originalWindow;
+    vi.unstubAllGlobals();
   });
 });
 
@@ -363,15 +362,15 @@ describe("I18nManager - Integration with TabManager", () => {
     vi.resetModules();
 
     // Mock localStorage
-    global.localStorage = {
+    vi.stubGlobal("localStorage", {
       getItem: vi.fn().mockReturnValue(null),
       setItem: vi.fn(),
       removeItem: vi.fn(),
       clear: vi.fn(),
-    };
+    });
 
     // Mock DOM completo
-    global.document = {
+    vi.stubGlobal("document", {
       querySelector: vi.fn().mockReturnValue({
         insertBefore: vi.fn(),
         appendChild: vi.fn(),
@@ -401,7 +400,7 @@ describe("I18nManager - Integration with TabManager", () => {
       }),
       createEvent: vi.fn(),
       dispatchEvent: vi.fn(),
-    };
+    });
 
     // Import modules
     const i18nModule = await import("../core.js");
