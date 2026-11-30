@@ -18,15 +18,15 @@ describe("SettingsModal", () => {
       setLang: vi.fn(),
     };
 
-    global.window = {
+    vi.stubGlobal("window", {
       i18n: mockWindowI18n,
-    };
+    });
 
-    global.localStorage = {
+    vi.stubGlobal("localStorage", {
       getItem: vi.fn(),
       setItem: vi.fn(),
       removeItem: vi.fn(),
-    };
+    });
 
     mockLangSelect = document.createElement("select");
     mockLangSelect.id = "lang-select";
@@ -93,7 +93,7 @@ describe("SettingsModal", () => {
   });
 
   afterEach(() => {
-    delete global.window;
+    vi.unstubAllGlobals();
   });
 
   describe("constructor", () => {

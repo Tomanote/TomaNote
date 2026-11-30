@@ -7,7 +7,7 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 };
-global.localStorage = localStorageMock;
+vi.stubGlobal("localStorage", localStorageMock);
 
 const i18nMock = {
   t: vi.fn((key) => {
@@ -20,7 +20,7 @@ const i18nMock = {
   has: vi.fn((key) => key === "tab.delete-confirm"),
   initialized: true,
 };
-global.window = { i18n: i18nMock };
+vi.stubGlobal("window", { i18n: i18nMock });
 
 describe("TabDeletionHandler", () => {
   let handler;

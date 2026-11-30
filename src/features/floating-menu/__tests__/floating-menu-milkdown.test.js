@@ -52,7 +52,7 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
     mockRedo = vi.fn();
     mockHasEditor = vi.fn().mockReturnValue(true);
 
-    global.window = {
+    vi.stubGlobal("window", {
       tabManager: {
         deleteTabElement: vi.fn(),
         startEditingTabName: vi.fn(),
@@ -67,7 +67,7 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
         undo: mockUndo,
         redo: mockRedo,
       },
-    };
+    });
 
     global.CustomEvent = class CustomEvent {
       constructor(type, options) {
@@ -76,7 +76,7 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
       }
     };
 
-    global.document = {
+    vi.stubGlobal("document", {
       querySelector: vi.fn().mockImplementation((selector) => {
         if (selector === ".tn-navbar") return mockFloatingMenu;
         if (selector === ".tab-list") return mockTabList;
@@ -107,7 +107,7 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
         className: "",
       })),
       dispatchEvent: vi.fn(),
-    };
+    });
 
     global.getSelection = vi.fn().mockReturnValue({
       toString: () => "",
@@ -117,11 +117,11 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
     // Add getSelection to window mock for legacy fallback paths
     global.window.getSelection = global.getSelection;
 
-    global.navigator = {
+    vi.stubGlobal("navigator", {
       clipboard: {
         readText: vi.fn().mockResolvedValue(""),
       },
-    };
+    });
 
     global.prompt = vi.fn().mockReturnValue(null);
 
@@ -134,8 +134,7 @@ describe("FloatingMenu — Milkdown route for codeBlock, blockquote, codeInline"
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete global.window;
-    delete global.document;
+    vi.unstubAllGlobals();
   });
 
   // ── Helper: create a mock Milkdown tab element ──

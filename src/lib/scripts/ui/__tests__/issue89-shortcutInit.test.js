@@ -16,7 +16,7 @@ describe("Issue #89 — Keyboard Shortcuts Initialization Race Condition", () =>
   let addEventListenerSpy;
 
   beforeEach(() => {
-    global.window = globalThis;
+    vi.stubGlobal("window", globalThis);
     window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     window.tabManager = undefined;
     window.commandPalette = { toggle: vi.fn(), isOpen: false };
@@ -39,6 +39,7 @@ describe("Issue #89 — Keyboard Shortcuts Initialization Race Condition", () =>
   afterEach(() => {
     if (ks) ks.destroy();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   // --- Bug: shortcuts fire before tabManager is assigned ---

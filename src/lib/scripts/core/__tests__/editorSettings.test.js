@@ -7,12 +7,12 @@ describe("EditorSettings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    global.localStorage = {
+    vi.stubGlobal("localStorage", {
       getItem: vi.fn(),
       setItem: vi.fn(),
       removeItem: vi.fn(),
       clear: vi.fn(),
-    };
+    });
 
     vi.spyOn(document.documentElement.style, "setProperty").mockImplementation(
       () => {},

@@ -25,11 +25,11 @@ describe("TabDragDrop", () => {
       }
     };
 
-    global.window = {
+    vi.stubGlobal("window", {
       tabManager: {
         saveTabs: vi.fn(),
       },
-    };
+    });
 
     mockTabList = {
       style: {},
@@ -39,12 +39,12 @@ describe("TabDragDrop", () => {
       appendChild: vi.fn(),
     };
 
-    global.document = {
+    vi.stubGlobal("document", {
       querySelector: vi.fn().mockReturnValue(mockTabList),
       getElementById: vi.fn(),
       addEventListener: addEventListenerSpy,
       dispatchEvent: dispatchEventSpy,
-    };
+    });
 
     tabDragDrop = new TabDragDrop({ debug: false });
     tabDragDrop.tabList = mockTabList;
@@ -52,6 +52,7 @@ describe("TabDragDrop", () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe("constructor", () => {

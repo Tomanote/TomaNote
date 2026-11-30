@@ -22,7 +22,7 @@ describe("MilkdownEditor - Auto-save Integration", () => {
       removeItem: vi.fn((key) => { delete storedData[key]; }),
       clear: vi.fn(() => { storedData = {}; }),
     };
-    global.localStorage = localStorageMock;
+    vi.stubGlobal("localStorage", localStorageMock);
   });
 
   afterEach(() => {

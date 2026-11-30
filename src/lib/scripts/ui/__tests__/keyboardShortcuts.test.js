@@ -50,19 +50,20 @@ describe("KeyboardShortcuts", () => {
     global.CustomEvent = class CustomEvent {
       constructor(type) { this.type = type; }
     };
-    global.window = {
+    vi.stubGlobal("window", {
       matchMedia: vi.fn().mockReturnValue({ matches: true }),
       tabManager: { createTab: vi.fn(), saveTabs: vi.fn(), pinTab: vi.fn(), unpinTab: vi.fn(), deleteTabElement: vi.fn() },
       commandPalette: { toggle: vi.fn(), isOpen: false },
       editorSettings: { applyWidth: vi.fn() },
       keyboardShortcutsHelp: { toggle: vi.fn() },
       saveIndicator: { trigger: vi.fn(), show: vi.fn() },
-    };
+    });
     mockDoc();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   // ─── CONSTRUCTOR ───
