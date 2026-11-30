@@ -161,10 +161,6 @@ export class MilkdownEditor {
   }
 
   /**
-   * Destroy the editor instance for a tab
-   * @param {string} tabId
-   */
-  /**
    * Attach the capture-phase Backspace guard (#128) for one editor view.
    * Capture on the container fires before any listener bound to the editor
    * DOM itself, so the preset keymap never sees the blocked stroke.
@@ -187,6 +183,10 @@ export class MilkdownEditor {
     return { target, handler };
   }
 
+  /**
+   * Destroy the editor instance for a tab
+   * @param {string} tabId
+   */
   async destroyEditor(tabId) {
     const entry = this.editors.get(tabId);
     if (!entry) return;
