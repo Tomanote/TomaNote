@@ -637,3 +637,68 @@ html[data-theme="neon-orbit"] {
     }
   }
 }
+// ==========================================
+// Prism token colors (#83)
+// ==========================================
+// Every colour derives from the active theme tokens, so the six themes
+// (Dark, Light, Cozy Rose, Chill Aqua, Wild Forest, Neon Orbit) stay legible
+// without a second palette. The Prism plugin only stamps `.tok-*` classes.
+:root {
+  --tn-code-keyword: var(--tn-theme-accent);
+  --tn-code-string: color-mix(in srgb, var(--tn-theme-accent) 60%, var(--tn-theme-contrast));
+  --tn-code-function: color-mix(in srgb, var(--tn-theme-accent) 75%, var(--tn-theme-contrast));
+  --tn-code-number: color-mix(in srgb, var(--tn-theme-accent) 85%, var(--tn-theme-contrast));
+  --tn-code-comment: var(--tn-neutral-tertiary-color);
+  --tn-code-punctuation: color-mix(in srgb, var(--tn-theme-contrast) 65%, transparent);
+}
+
+.tab-list__item--content.milkdown-editor .ProseMirror {
+  .tok-keyword,
+  .tok-boolean,
+  .tok-atrule,
+  .tok-selector {
+    color: var(--tn-code-keyword);
+    font-weight: 600;
+  }
+
+  .tok-string,
+  .tok-char,
+  .tok-regex,
+  .tok-url {
+    color: var(--tn-code-string);
+  }
+
+  .tok-comment,
+  .tok-prolog,
+  .tok-doctype {
+    color: var(--tn-code-comment);
+    font-style: italic;
+  }
+
+  .tok-function,
+  .tok-class-name,
+  .tok-method {
+    color: var(--tn-code-function);
+  }
+
+  .tok-number,
+  .tok-constant,
+  .tok-symbol {
+    color: var(--tn-code-number);
+  }
+
+  .tok-punctuation,
+  .tok-operator {
+    color: var(--tn-code-punctuation);
+  }
+
+  .tok-property,
+  .tok-attr-name,
+  .tok-tag {
+    color: var(--tn-theme-accent);
+  }
+
+  .tok-attr-value {
+    color: var(--tn-code-string);
+  }
+}
