@@ -5,7 +5,7 @@
 
 import { devLogger } from "../utils/devLogger.js";
 import { showLinkModal } from "../ui/linkModal.js";
-import { createEditorViewOptions } from "./plugins/listBackspaceGuard.js";
+import { createEditorViewOptions, handleListBackspace } from "./plugins/listBackspaceGuard.js";
 
 export class MilkdownEditor {
   constructor() {
@@ -138,7 +138,12 @@ export class MilkdownEditor {
         // Serializer not available — fallback to innerHTML
       }
 
-      this.editors.set(tabId, { editor, container, view, serializer });
+      // Backspace boundary guard (#128). A capture-phase listener on the
+      // container runs before ProseMirror's own keydown handler, which is the
+      // only ordering that reliably beats the preset keymap.
+      const listGuard = this._attachListBackspaceGuard(view);
+
+      this.editors.set(tabId, { editor, container, view, serializer, listGuard });
 
       // Setup auto-save: listen for ProseMirror updates
       await this._setupAutoSave(tabId, editor);
@@ -159,9 +164,38 @@ export class MilkdownEditor {
    * Destroy the editor instance for a tab
    * @param {string} tabId
    */
+  /**
+   * Attach the capture-phase Backspace guard (#128) for one editor view.
+   * Capture on the container fires before any listener bound to the editor
+   * DOM itself, so the preset keymap never sees the blocked stroke.
+   *
+   * @param {any} view ProseMirror view (may be null when the editor failed)
+   * @returns {{ target: HTMLElement, handler: (event: KeyboardEvent) => void } | null}
+   */
+  _attachListBackspaceGuard(view) {
+    const target = view?.dom?.parentElement;
+    if (!target) return null;
+
+    const handler = (event) => {
+      if (handleListBackspace(view, event)) {
+        // Stop the stroke from reaching ProseMirror's keydown pipeline
+        event.stopPropagation();
+      }
+    };
+
+    target.addEventListener("keydown", handler, true);
+    return { target, handler };
+  }
+
   async destroyEditor(tabId) {
     const entry = this.editors.get(tabId);
     if (!entry) return;
+
+    // Detach the #128 capture-phase Backspace guard
+    if (entry.listGuard) {
+      entry.listGuard.target.removeEventListener("keydown", entry.listGuard.handler, true);
+      entry.listGuard = null;
+    }
 
     // Cleanup observers and timers
     if (this._observers?.[tabId]) {
