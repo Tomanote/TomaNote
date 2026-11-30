@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   TAB_INDENT_SPACES,
   insertIndentSpaces,
+  outdentSpaces,
   createTabIndentPlugin,
 } from "../tabIndentPlugin.js";
 
@@ -9,6 +10,25 @@ function createMockView(from = 3, to = 3) {
   const tr = { insertText: vi.fn().mockReturnThis() };
   const state = { selection: { from, to }, tr };
   return { state, dispatch: vi.fn(), tr };
+}
+
+function createTextblockView(text, offset = 0, startPos = 1, selectionOverrides = {}) {
+  const tr = { delete: vi.fn().mockReturnThis() };
+  const $from = {
+    parent: { isTextblock: true, textContent: text },
+    start: () => startPos,
+  };
+  const state = {
+    selection: {
+      empty: true,
+      from: startPos + offset,
+      to: startPos + offset,
+      $from,
+      ...selectionOverrides,
+    },
+    tr,
+  };
+  return { state, dispatch: vi.fn(), tr, $from };
 }
 
 function pressTab(plugin, view, overrides = {}) {
@@ -64,15 +84,13 @@ describe("tabIndentPlugin", () => {
     expect(view.dispatch).toHaveBeenCalledWith(view.tr);
   });
 
-  it("ignores Shift+Tab (outdent is deferred to 0.5.10)", () => {
+  it("never inserts spaces on Shift+Tab", () => {
     const plugin = createTabIndentPlugin();
-    const view = createMockView();
+    const view = createTextblockView("    indented", 13, 1);
 
-    const { handled, event } = pressTab(plugin, view, { shiftKey: true });
+    pressTab(plugin, view, { shiftKey: true });
 
-    expect(handled).toBe(false);
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(view.tr.insertText).not.toHaveBeenCalled();
+    expect(view.tr.insertText).toBeUndefined();
   });
 
   it.each(["ctrlKey", "metaKey", "altKey"])("ignores Tab combined with %s", (modifier) => {
@@ -93,5 +111,75 @@ describe("tabIndentPlugin", () => {
 
     expect(handled).toBe(false);
     expect(view.tr.insertText).not.toHaveBeenCalled();
+  });
+});
+
+describe("tabIndentPlugin — Shift+Tab outdent (#130)", () => {
+  it("removes up to 4 leading spaces from the current line", () => {
+    const { state, dispatch, tr } = createTextblockView("    indented line", 17, 1);
+
+    expect(outdentSpaces(state, dispatch)).toBe(true);
+    expect(tr.delete).toHaveBeenCalledWith(1, 5);
+    expect(dispatch).toHaveBeenCalledWith(tr);
+  });
+
+  it("removes only the leading spaces that exist", () => {
+    const { state, tr } = createTextblockView("  two spaces", 12, 1);
+
+    expect(outdentSpaces(state, vi.fn())).toBe(true);
+    expect(tr.delete).toHaveBeenCalledWith(1, 3);
+  });
+
+  it("does nothing when the line has no leading spaces", () => {
+    const { state, dispatch, tr } = createTextblockView("plain text", 10, 1);
+
+    expect(outdentSpaces(state, dispatch)).toBe(false);
+    expect(tr.delete).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("never deletes alphanumeric content", () => {
+    const { state, tr } = createTextblockView("    hello world", 16, 1);
+
+    outdentSpaces(state, vi.fn());
+
+    expect(tr.delete).toHaveBeenCalledWith(1, 5);
+  });
+
+  it("leaves a non-empty selection untouched", () => {
+    const { state, tr } = createTextblockView("    indented", 17, 1, { empty: false });
+
+    expect(outdentSpaces(state, vi.fn())).toBe(false);
+    expect(tr.delete).not.toHaveBeenCalled();
+  });
+
+  it("supports dry runs without dispatch", () => {
+    const { state, tr } = createTextblockView("    indented", 17, 1);
+
+    expect(outdentSpaces(state, null)).toBe(true);
+    expect(tr.delete).toHaveBeenCalledWith(1, 5);
+  });
+
+  it("intercepts Shift+Tab, preventing the native reverse focus cycle", () => {
+    const plugin = createTabIndentPlugin();
+    const view = createTextblockView("    indented", 17, 1);
+
+    const { handled, event } = pressTab(plugin, view, { shiftKey: true });
+
+    expect(handled).toBe(true);
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(view.tr.delete).toHaveBeenCalledWith(1, 5);
+    expect(view.dispatch).toHaveBeenCalledWith(view.tr);
+  });
+
+  it("still consumes Shift+Tab when there is nothing to outdent", () => {
+    const plugin = createTabIndentPlugin();
+    const view = createTextblockView("plain text", 10, 1);
+
+    const { handled, event } = pressTab(plugin, view, { shiftKey: true });
+
+    expect(handled).toBe(true);
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(view.tr.delete).not.toHaveBeenCalled();
   });
 });
