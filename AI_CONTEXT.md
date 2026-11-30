@@ -91,13 +91,13 @@ src/
 | Production version | 0.5.9 (live) — released from `dev` via PR #150, tag `v0.5.9` |
 | Active branch      | `dev` (0.5.10 is the next milestone)          |
 | Default branch     | `master`                                      |
-| Tests (unit)       | 813 passing (40 files, Vitest)                |
-| Tests (E2E)        | 181 collected (18 files, Playwright)          |
-| Tests (total)      | 994                                           |
+| Tests (unit)       | 832 passing (41 files, Vitest)                |
+| Tests (E2E)        | 183 collected (19 files, Playwright)          |
+| Tests (total)      | 1015                                          |
 | Test framework     | Vitest + jsdom + Playwright + @testing-library |
 | Security audit     | 0 vulnerabilities (`npm audit`)               |
 
-**Baseline note**: `dev` carries **813 unit + 181 E2E** since the 0.5.9 merge (PR #149). Treat any count below that as a regression.
+**Baseline note**: `dev` carries **832 unit + 183 E2E** as of the 0.5.10 issue sprint. Treat any count below that as a regression.
 
 ### Roadmap after 0.5.9
 
@@ -311,6 +311,33 @@ e2e/rightSidebarResponsive.spec.js  # 5 tests — multi-column wrap at restricte
 ```
 
 **E2E runner notes**: `E2E_BASE_URL` env var overrides `baseURL` to validate production builds (preview on another port); `waitForAppReady` waits for `tabManager` + `milkdownEditor` and falls back to the mobile bottom-bar create action when the desktop `#create-tab` renders 0×0.
+
+---
+
+## Recent Work (0.5.10 issue sprint)
+
+### Open pull requests
+
+| PR | Branch | State | Scope |
+| -- | ------ | ----- | ----- |
+| #155 | `fix/issue-130` | open, CI green | Shift+Tab outdent in `tabIndentPlugin.js` (unit 20/20) |
+| #156 | `fix/issue-128` | **Draft**, CI green | Backspace list guard: `listBackspaceGuard.js` + capture-phase wiring + 2 E2E |
+| #157 | `feat/issue-83-prism` | **Draft** | Prism.js syntax highlighting — TDD red phase (failing `syntaxHighlight.test.js`, `prismjs@1.30.0` installed) |
+
+### Closed / triaged
+
+- **#129** — closed (COMPLETED): `tabIndentPlugin` has intercepted Tab since 0.5.9.
+- **#127** — pending: paste→tab-switch data loss. Two chained debounces (300 ms editor → `tabsData`, 500 ms → LocalStorage), `switchTab` exits early for non-markdown tabs and `destroyEditor` clears the container. Needs an E2E with a clipboard proxy.
+- **#83** — in progress (PR #157): Prism `Plugin.props.decorations` with lazy grammars; `.tok-*` styles staged in `milkdown-editor.scss`.
+
+---
+
+## What's Next
+
+1. **#83** (PR #157): implement `buildCodeBlockDecorations(doc)` to turn `syntaxHighlight.test.js` green, mount the plugin via `$prose`, verify tokens in both themes.
+2. **#127**: synchronous flush on tab switch + E2E regression for paste-then-switch.
+3. **#128 / #130**: human review and merge of PR #156 / #155; #156 stays Draft until the owner adds screenshots-free verification.
+4. **0.5.10**: port the archived grid view from `milestone-0.5.10-wip` to `src/features/top-bar/`.
 
 ---
 
