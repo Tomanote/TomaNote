@@ -1,3 +1,5 @@
+> **Rolling Handoff Document.** This file is overwritten at every version transition. See CHANGELOG.md for historical records.
+
 # Technical Handoff — Milestone 0.5.8 → v0.5.9 / v0.5.10
 
 **Author:** Release engineering (Milestone 0.5.8 — Offline Pre-loading & Fallback)
