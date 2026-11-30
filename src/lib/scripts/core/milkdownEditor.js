@@ -5,6 +5,7 @@
 
 import { devLogger } from "../utils/devLogger.js";
 import { showLinkModal } from "../ui/linkModal.js";
+import { createEditorViewOptions } from "./plugins/listBackspaceGuard.js";
 
 export class MilkdownEditor {
   constructor() {
@@ -98,7 +99,7 @@ export class MilkdownEditor {
       return null;
     }
 
-    const { Editor, defaultValueCtx, rootCtx } = await import("@milkdown/kit/core");
+    const { Editor, defaultValueCtx, rootCtx, editorViewOptionsCtx } = await import("@milkdown/kit/core");
     const { commonmark, gfm, tooltipFactory, nord, underline, proseHistory, autoEmptyLines, tabIndent, mobileSlashLinkPlugin } = this._modules;
 
     this.log(`📝 Creating editor for ${tabId}, container:`, container?.tagName, container?.className?.substring(0, 50));
@@ -108,6 +109,12 @@ export class MilkdownEditor {
         .config((ctx) => {
           ctx.set(rootCtx, container);
           ctx.set(defaultValueCtx, content);
+          // Backspace boundary guard (#128): rides on editorViewOptionsCtx
+          // (DirectEditorProps) so it runs before the preset keymap instead of
+          // racing an appended $prose plugin.
+          if (editorViewOptionsCtx) {
+            ctx.update(editorViewOptionsCtx, createEditorViewOptions);
+          }
         })
         .config(nord)
         .use(commonmark)
