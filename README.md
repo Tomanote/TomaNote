@@ -9,7 +9,7 @@
 
 [Live Demo](https://tomanote.app) | [Report a Bug](https://github.com/Tomanote/TomaNote/issues) | [Request a Feature](https://github.com/Tomanote/TomaNote/issues)
 
-[!["Buy Me A Coffee"](https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/dftp930)
+[!["Buy Me A Coffee"](https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/camiicode)
 
 </div>
 
@@ -155,7 +155,7 @@ Commercial use is prohibited without express written authorization. Contact me f
 If you find this useful and want to support its development:
 
 <div align="center">
-  <a href="https://buymeacoffee.com/dftp930" target="_blank">
+  <a href="https://buymeacoffee.com/camiicode" target="_blank">
     <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50px">
   </a>
 </div>

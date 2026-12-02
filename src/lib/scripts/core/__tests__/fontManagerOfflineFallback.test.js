@@ -55,11 +55,11 @@ describe("FontManager — offline & remote-failure fallback (0.5.8)", () => {
     });
     document.querySelectorAll = vi.fn(() => []);
 
-    global.localStorage = {
+    vi.stubGlobal("localStorage", {
       getItem: vi.fn(),
       setItem: vi.fn(),
       removeItem: vi.fn(),
-    };
+    });
 
     setNavigatorOnline(true);
   });

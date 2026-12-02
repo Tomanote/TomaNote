@@ -1,6 +1,6 @@
 # AI Context — TomaNote
 
-> **Last updated**: 2026-11-29 | **Version**: 0.5.9 | **Branch**: milestone-0.5.9.1 (PR to dev pending)
+> **Last updated**: 2026-11-29 | **Version**: 0.5.9 | **Branch**: dev (0.5.9 released, tag `v0.5.9`)
 
 ---
 
@@ -88,25 +88,25 @@ src/
 
 | Field              | Value                                         |
 | ------------------ | --------------------------------------------- |
-| Production version | 0.5.8 (live) — 0.5.9 is the release candidate on `milestone-0.5.9.1` |
-| Active branch      | `milestone-0.5.9.1` (0.5.9 mobile list mode)   |
+| Production version | 0.5.9 (live) — released from `dev` via PR #150, tag `v0.5.9` |
+| Active branch      | `dev` (0.5.10 is the next milestone)          |
 | Default branch     | `master`                                      |
-| Tests (unit)       | 801 passing (39 files, Vitest)                |
+| Tests (unit)       | 813 passing (40 files, Vitest)                |
 | Tests (E2E)        | 181 collected (18 files, Playwright)          |
-| Tests (total)      | 982                                           |
+| Tests (total)      | 994                                           |
 | Test framework     | Vitest + jsdom + Playwright + @testing-library |
 | Security audit     | 0 vulnerabilities (`npm audit`)               |
 
-**Baseline note (release branches)**: `dev` currently carries **761 unit + 159 E2E**; merging `milestone-0.5.9.1` into `dev` replaces those with **801 unit + 181 E2E**. Treat any count below that as a regression on this branch.
+**Baseline note**: `dev` carries **813 unit + 181 E2E** since the 0.5.9 merge (PR #149). Treat any count below that as a regression.
 
 ### Roadmap after 0.5.9
 
 | Version | Scope |
 | ------- | ----- |
-| 0.5.10 | Mobile Grid view + additions (the archived grid work lives on `milestone-0.5.10-wip` and must be ported to `src/features/top-bar/`) |
-| 0.5.11 | Service worker + offline flow (build wiring landed as `436402a`; PR #147 stays blocked until 0.5.9 is live) |
-| 0.5.12 | Audit (repo-wide CRLF normalization, dead-code sweep, accessibility pass) |
-| 0.6.0 | Big roadmap + SEO |
+| 0.5.10 | Mobile Grid view + editor issues (#129, #130, #128, #127, #83) + indentation settings (2 / 4 / 8 spaces) + Shift+Tab. The archived grid work lives on `milestone-0.5.10-wip` and must be ported to `src/features/top-bar/` |
+| 0.5.11 | Service worker + offline local storage (build wiring landed as `436402a`; PR #147 stays blocked) |
+| 0.5.12 | Comprehensive testing & code audit — final quality checkpoint before 0.6.0 (CRLF normalization, dead-code sweep, accessibility pass) |
+| 0.6.0 | Security: content sanitization & XSS prevention — first milestone of the v0.6.x roadmap |
 
 ---
 
@@ -373,18 +373,28 @@ Branches: `milestone-0.5.8` → `dev` (merged). Tag `v0.5.8` created locally on 
 
 ## What's Next
 
-### Phase 8 — Git Flow
+### Release 0.5.9 — shipped
 
-- [x] Merge milestone-0.5.8 → dev
-- [x] Tag v0.5.8 (local)
-- [ ] PR dev → master (human review, then GitHub Release + auto-deploy)
+- [x] Merge `milestone-0.5.9.1` → `dev` (PR #149)
+- [x] Tag `v0.5.9` (annotated, pushed) → `aa06c25`
+- [x] PR `dev` → `master` (PR #150, merged by the maintainer; GitHub Actions deployed `gh-pages`)
 
-### v0.5.9 — Mobile Experience (next milestone)
+### v0.5.10 — Mobile Grid view + editor issues
 
-- List/Grid note views on mobile, subscribing to the `window.connectivity` contract above
-- Preserve the mobile " / " slash command and `waitForAppReady` mobile bootstrap in all new views (see `docs/handoff-058-to-059.md`)
+- Port the archived grid work (`milestone-0.5.10-wip`) into `src/features/top-bar/` as a mobile-only layout
+- Close editor issues #129, #130, #128, #127, #83
+- Indentation settings (2 / 4 / 8 spaces) on top of `tabIndentPlugin.js`, plus `Shift+Tab` outdent
 
-### v0.6.0 Roadmap
+### v0.5.11 — Service Worker & offline local storage
+
+- Offline cold start: reopen TomaNote with no connection and still reach locally stored notes
+- Cache strategy, PWA wiring and `localStorage` loading (build wiring landed as `436402a`)
+
+### v0.5.12 — Comprehensive testing & code audit
+
+- Final quality checkpoint before 0.6.0: CRLF normalization, dead-code sweep, accessibility pass, coverage map
+
+### Long-term feature roadmap (0.6.x)
 
 | Feature                                | Status  |
 | -------------------------------------- | ------- |

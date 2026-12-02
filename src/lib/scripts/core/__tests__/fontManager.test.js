@@ -7,7 +7,7 @@ const localStorageMock = {
   setItem: vi.fn(),
   removeItem: vi.fn(),
 };
-global.localStorage = localStorageMock;
+vi.stubGlobal("localStorage", localStorageMock);
 
 // Mock elements with classList
 const mockElement = () => ({

@@ -8,7 +8,7 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 };
-global.localStorage = localStorageMock;
+vi.stubGlobal("localStorage", localStorageMock);
 
 describe("ThemeManager - Basic Logic", () => {
   let themeManager;

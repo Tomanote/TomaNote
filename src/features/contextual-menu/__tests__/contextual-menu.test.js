@@ -43,7 +43,7 @@ describe("ContextMenu", () => {
     };
 
     // Mock document
-    global.document = {
+    vi.stubGlobal("document", {
       querySelector: vi.fn().mockReturnValue(mockElement),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -54,10 +54,10 @@ describe("ContextMenu", () => {
       body: { appendChild: vi.fn() },
       elementFromPoint: vi.fn().mockReturnValue(mockElement),
       dispatchEvent: vi.fn(),
-    };
+    });
 
     // Mock window
-    global.window = {
+    vi.stubGlobal("window", {
       getComputedStyle: vi.fn().mockReturnValue({ position: "static" }),
       getSelection: vi.fn().mockReturnValue({
         toString: vi.fn().mockReturnValue("selected text"),
@@ -75,13 +75,14 @@ describe("ContextMenu", () => {
       }),
       innerWidth: 1920,
       innerHeight: 1080,
-    };
+    });
 
     contextMenu = new ContextMenu({ debug: false });
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe("constructor", () => {
@@ -165,9 +166,9 @@ describe("ContextMenu", () => {
     });
 
     it("should execute paste command using clipboard and insertText", async () => {
-      global.navigator = {
+      vi.stubGlobal("navigator", {
         clipboard: { readText: vi.fn().mockResolvedValue("pasted text") },
-      };
+      });
       contextMenu.activeEditableElement = { focus: vi.fn() };
 
       await contextMenu.handleTextAction("paste");
@@ -309,12 +310,12 @@ describe("ContextMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(false) },
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           pinTab: vi.fn(),
           unpinTab: vi.fn(),
         },
-      };
+      });
 
       contextMenu.handlePinTab(mockTabElement);
 
@@ -327,12 +328,12 @@ describe("ContextMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(true) },
       };
 
-      global.window = {
+      vi.stubGlobal("window", {
         tabManager: {
           pinTab: vi.fn(),
           unpinTab: vi.fn(),
         },
-      };
+      });
 
       contextMenu.handlePinTab(mockTabElement);
 
@@ -345,7 +346,7 @@ describe("ContextMenu", () => {
         classList: { contains: vi.fn().mockReturnValue(false) },
       };
 
-      global.window = {};
+      vi.stubGlobal("window", {});
 
       expect(() => contextMenu.handlePinTab(mockTabElement)).not.toThrow();
     });
