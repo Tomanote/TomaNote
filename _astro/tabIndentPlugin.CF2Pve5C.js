@@ -1,1 +1,0 @@
-import{i as t}from"./dist.BIeq0rkn.js";import{u as e}from"./lib.DhGT2f3a.js";var r=e(()=>new t({props:{handleKeyDown:(t,e)=>!("Tab"!==e.key||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||(e.preventDefault(),function(t,e){const{from:r,to:o}=t.selection,s=t.tr.insertText(" ".repeat(4),r,o);e&&e(s)}(t.state,t.dispatch),0))}}));export{r as tabIndent};
