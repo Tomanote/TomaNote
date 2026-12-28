@@ -28,12 +28,12 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@milkdown/kit": "^7.25.0",
+    "@milkdown/kit": "^7.27.0",
     "@milkdown/plugin-tooltip": "^7.22.1",
-    "@milkdown/theme-nord": "^7.25.0",
+    "@milkdown/theme-nord": "^7.27.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.2",
-    "sass": "^2.1.0",
+    "astro": "^7.5.3",
+    "sass": "^2.3.0",
     "sortablejs": "^1.15.7",
     "tailwindcss": "^4.0.16",
     "vite": "^8.4.2"
