@@ -113,6 +113,7 @@ A green build or unit run never replaces a real-browser check of these flows.
 - Dependabot **never** auto-merges. Every update needs the full check suite and human approval.
 - Treat grouped updates (`npm_and_yarn`) as high risk.
 - `.github/dependabot.yml` keeps `@milkdown/*` in its own `milkdown` group and excludes it from the general `npm_and_yarn` group. Coupled editor packages are reviewed together as one risky unit and require the production E2E run.
+- TypeScript major updates are ignored for now: `astro check` (Astro 7.5.x, `@astrojs/check` 0.9.12) does not support TypeScript 7 and exits with an error. Re-enable them once Astro supports TypeScript 7.
 - Do not merge a dependency PR with pending or failing checks.
 
 ### 4. GitHub repository protection
