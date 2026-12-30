@@ -3,6 +3,7 @@
 
 import { devLogger } from "../utils/devLogger.js";
 import { FormattingUtils } from "../utils/formatting.js";
+import { resolveIndentSize } from "../core/plugins/tabIndentPlugin.js";
 
 export class KeyboardShortcuts {
   constructor(options = {}) {
@@ -471,9 +472,9 @@ export class KeyboardShortcuts {
       label: "Shift+Tab",
       description: "shortcuts.desc.reverseIndent",
       category: "editor",
+      preventDefault: false,
       handler: (e) => {
-        // Prevent the native browser reverse focus shift out of the writing surface
-        e.preventDefault();
+        const indentSize = resolveIndentSize();
 
         // Operator: target the active tab element directly (avoid stale closure)
         const activeInput = document.querySelector('.tab-list input[type="radio"]:checked');
@@ -482,32 +483,41 @@ export class KeyboardShortcuts {
         const tabElement = activeInput.closest(".tab-list__item");
         if (!tabElement) return true;
 
-        // Only intercept for legacy text blocks (prose content)
-        if (tabElement.dataset?.format !== "text") {
+        const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
+        if (activeView) {
+          // Markdown (and other) tabs with a live ProseMirror view are handled
+          // by the tabIndent plugin, which also calls preventDefault. Do not
+          // double-apply here; let the event propagate to the plugin.
           return true;
         }
 
-        // Load the active ProseMirror view for the active tab
-        const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
-        if (!activeView) return true;
+        // Legacy text tabs without a ProseMirror view: keep the original
+        // text-based outdent, capped by the configured size.
+        if (tabElement.dataset?.format !== "text") {
+          // Markdown (and other) tabs are handled by the tabIndent plugin,
+          // which calls preventDefault itself. Do not block the event here.
+          return true;
+        }
 
+        // Prevent the native browser reverse focus shift for legacy text tabs.
+        e.preventDefault();
+
+        const legacyView = window.milkdownEditor?.getEditorView(tabElement.id);
+        if (!legacyView) return true;
         try {
-          // Resolve the cursor position and walk back to the start of the line
-          const { selection, doc } = activeView.state;
+          const { selection, doc } = legacyView.state;
           const $from = selection.$from;
           $from.goBlockStart();
 
-          // Read the raw text from line start up to the cursor origin
           const raw = doc.textBetween($from.start(), selection.from, "\n", " ");
           const leading = raw.match(/^\s*/)?.[0] || "";
 
-          // Remove at most 4 leading spaces from the target position
-          const toDelete = leading.slice(0, 4);
+          const toDelete = leading.slice(0, indentSize);
           if (!toDelete) return true;
 
-          const tr = activeView.state.tr;
+          const tr = legacyView.state.tr;
           tr.delete($from.start(), $from.start() + toDelete.length);
-          activeView.dispatch(tr);
+          legacyView.dispatch(tr);
         } catch (_) {
           // Silent guard: never corrupt the prose layer on offset errors
         }
