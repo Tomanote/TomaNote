@@ -76,7 +76,7 @@ jobs:
       - name: Run E2E tests against production build
         env:
           E2E_BASE_URL: http://127.0.0.1:4322
-        run: npx playwright test e2e/editor.spec.js e2e/persistence.spec.js
+        run: npx playwright test e2e/editor.spec.js e2e/persistence.spec.js e2e/critical-user-journeys.spec.js
 
       - name: Upload Playwright artifacts on failure
         if: failure()
