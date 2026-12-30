@@ -11,9 +11,18 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
+      # Coupled editor packages — reviewed as one high-risk unit.
+      milkdown:
+        patterns:
+          - "@milkdown/*"
+        update-types:
+          - "minor"
+          - "patch"
       npm_and_yarn:
         patterns:
           - "*"
+        exclude-patterns:
+          - "@milkdown/*"
         update-types:
           - "minor"
           - "patch"
