@@ -58,6 +58,7 @@ Please follow the guidelines below to keep the project organized and running smo
 | `npm run preview`        | Serves the production build locally                                  |
 | `npm run test:e2e`       | Runs Playwright E2E tests against the dev server                     |
 | `npm run test:e2e:fast`  | Runs Playwright E2E tests with 4 workers and line reporter           |
+| `npm run test:smoke`     | Runs the production smoke test (set `E2E_BASE_URL` to the live site) |
 | `npm run changelog`      | Regenerates `CHANGELOG.md` from `roadmap-data.json`                  |
 | `npm run sync:roadmap`   | Syncs roadmap translations into the locale files                     |
 | `npm run security:check` | Audits dependencies for high/critical vulnerabilities                |
@@ -70,7 +71,7 @@ E2E tests must be able to run against the compiled app, not only the dev server:
 ```bash
 npm run build
 npm run preview -- --host 127.0.0.1 --port 4322
-E2E_BASE_URL=http://127.0.0.1:4322 npx playwright test e2e/editor.spec.js e2e/persistence.spec.js
+E2E_BASE_URL=http://127.0.0.1:4322 npx playwright test e2e/editor.spec.js e2e/persistence.spec.js e2e/critical-user-journeys.spec.js
 ```
 
 When `E2E_BASE_URL` is set, `playwright.config.js` does not start `astro dev`; the suite targets the preview server.
@@ -92,17 +93,18 @@ Every PR to `dev` or `master` must pass:
 - Security audit — dependency audit (`security.yml`; informational today, should become blocking).
 - Clean install — CI installs with `npm ci --legacy-peer-deps` from the lockfile.
 
-### 2. Critical User Journeys (CJU) — target suite
+### 2. Critical User Journeys (CJU)
 
-The E2E gate must grow into a dedicated **Critical User Journeys** suite that covers real behavior end to end:
+The **Critical User Journeys** suite (`e2e/critical-user-journeys.spec.js`) runs in CI on the production build and covers real behavior end to end:
 
 - Create, open, edit and delete notes.
 - Save and recover content.
 - Switch between tabs.
 - Pin and unpin notes.
 - Reload and verify persistence.
-- Import and export data.
-- Verify that Milkdown mounts and accepts typing.
+- Verify that Milkdown mounts and accepts typing (and that the bundle throws no page errors).
+
+Import/export is not implemented yet (roadmap: Pending). Add it to the CJU suite when the feature ships.
 
 A green build or unit run never replaces a real-browser check of these flows.
 
@@ -110,7 +112,7 @@ A green build or unit run never replaces a real-browser check of these flows.
 
 - Dependabot **never** auto-merges. Every update needs the full check suite and human approval.
 - Treat grouped updates (`npm_and_yarn`) as high risk.
-- Treat coupled packages, such as the `@milkdown/*` packages, as a single risky unit: review them together and expect a real-browser E2E run.
+- `.github/dependabot.yml` keeps `@milkdown/*` in its own `milkdown` group and excludes it from the general `npm_and_yarn` group. Coupled editor packages are reviewed together as one risky unit and require the production E2E run.
 - Do not merge a dependency PR with pending or failing checks.
 
 ### 4. GitHub repository protection
@@ -124,7 +126,7 @@ Configure these settings in the repository (not in code):
 
 ### 5. Post-deploy smoke tests
 
-After each deployment to `tomanote.app`, a smoke test should verify that production works (page loads, a note can be created, edited, saved and reloaded). This is the last line of defense after the build is live. Remember that the site is behind Cloudflare caching: purge the cache after a deploy before judging a smoke failure.
+After each successful deployment, `.github/workflows/smoke.yml` runs `e2e/smoke.spec.js` against `https://tomanote.app` (also available via `workflow_dispatch` and locally with `E2E_BASE_URL=https://tomanote.app npm run test:smoke`). It checks that the page loads, Milkdown mounts, a note can be written, saved to localStorage, and recovered after reload, with no page errors. It retries 3 times with a 30 s pause. Remember that the site is behind Cloudflare caching: purge the cache after a deploy before judging a smoke failure.
 
 ---
 
@@ -155,7 +157,7 @@ All of the following must pass locally:
 - `npm run test:run` — the full test suite.
 - `npm run build` — the production build must assemble correctly.
 - `npx astro check` — no TypeScript errors.
-- E2E against the production preview — `e2e/editor.spec.js` and `e2e/persistence.spec.js` with `E2E_BASE_URL` (see above).
+- E2E against the production preview — `e2e/editor.spec.js`, `e2e/persistence.spec.js` and `e2e/critical-user-journeys.spec.js` with `E2E_BASE_URL` (see above).
 
 If any of these fail, fix them before opening the PR.
 
@@ -166,9 +168,10 @@ If any of these fail, fix them before opening the PR.
 GitHub Actions runs several automated checks:
 
 - **`build-and-test`** (`.github/workflows/ci.yml`): runs `astro check`, the unit tests, and the production build on every PR to `master`/`dev` and on pushes to `master`.
-- **`e2e`** (`.github/workflows/ci.yml`): installs Chromium, builds the production bundle, serves it with `astro preview` on port 4322, and runs `e2e/editor.spec.js` and `e2e/persistence.spec.js` with `E2E_BASE_URL` against that build. Uploads `test-results` when it fails.
-- **Security audit** (`.github/workflows/security.yml`): runs `npm audit` and an outdated-dependency report on every PR and push. It is **informational only** today and does not block merges.
+- **`e2e`** (`.github/workflows/ci.yml`): installs Chromium, builds the production bundle, serves it with `astro preview` on port 4322, and runs `e2e/editor.spec.js`, `e2e/persistence.spec.js` and `e2e/critical-user-journeys.spec.js` with `E2E_BASE_URL` against that build. Uploads `test-results` when it fails.
+- **Security audit** (`.github/workflows/security.yml`): runs `npm audit` and an outdated-dependency report on every PR and push. It is **informational only** today and does not block merges (the current audit reports high advisories in transitive packages; making it blocking needs a separate remediation pass).
 - **Deploy** (`.github/workflows/deploy.yml`): builds and publishes to GitHub Pages on every push to `master`.
+- **Production smoke** (`.github/workflows/smoke.yml`): runs `e2e/smoke.spec.js` against `https://tomanote.app` after a successful deploy (and on manual dispatch).
 
 **Required checks**: `build-and-test` and `e2e` must be green before any merge. Configure both as required status checks in GitHub branch protection.
 
