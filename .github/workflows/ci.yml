@@ -36,3 +36,52 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Production build
+        run: npm run build
+
+      - name: Start production preview server
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4322 > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4322 > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Preview server did not start in time"
+          cat preview.log
+          exit 1
+
+      - name: Run E2E tests against production build
+        env:
+          E2E_BASE_URL: http://127.0.0.1:4322
+        run: npx playwright test e2e/editor.spec.js e2e/persistence.spec.js e2e/critical-user-journeys.spec.js
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results
+          if-no-files-found: ignore
