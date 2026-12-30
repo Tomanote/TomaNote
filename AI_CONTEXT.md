@@ -1,6 +1,6 @@
 # AI Context — TomaNote
 
-> **Last updated**: 2026-11-29 | **Version**: 0.5.9 | **Branch**: dev (0.5.9 released, tag `v0.5.9`)
+> **Last updated**: 2026-12-30 | **Version**: 0.5.9 | **Branch**: dev / ci/playwright-e2e (PR #172: Playwright E2E CI job)
 
 ---
 
@@ -435,6 +435,19 @@ Branches: `milestone-0.5.8` → `dev` (merged). Tag `v0.5.8` created locally on 
 | `npm run changelog`             | Regenerate CHANGELOG.md                     |
 
 ---
+
+## Quality Gates (CI/CD)
+
+- **Rule**: a change is not validated just because it compiles or passes unit tests. Critical flows must work in a real browser on the production build.
+- **Mandatory CI jobs** (`.github/workflows/ci.yml`):
+  - `build-and-test`: `npm ci --legacy-peer-deps`, `astro check`, `test:run`, `build`.
+  - `e2e`: installs Chromium, builds, serves `astro preview` on `127.0.0.1:4322` and runs `e2e/editor.spec.js` + `e2e/persistence.spec.js` with `E2E_BASE_URL=http://127.0.0.1:4322`. Uploads `test-results` on failure.
+- **Local production E2E**: `npm run build`, `npm run preview -- --host 127.0.0.1 --port 4322`, then `E2E_BASE_URL=http://127.0.0.1:4322 npx playwright test e2e/editor.spec.js e2e/persistence.spec.js`. When `E2E_BASE_URL` is set, `playwright.config.js` skips the `astro dev` webServer.
+- **Target suite**: Critical User Journeys (create/open/edit/delete notes, save/recover, switch tabs, pin/unpin, reload persistence, import/export, Milkdown mounts and accepts typing).
+- **Dependencies**: Dependabot never auto-merges; grouped (`npm_and_yarn`) and coupled updates (`@milkdown/*`) are high risk; never merge with pending or failing checks.
+- **GitHub settings** (manual, not in code): protect `master`/`dev`, require PR + approval, require `build-and-test` and `e2e`, block merge on pending/failed checks.
+- **Post-deploy**: smoke test `tomanote.app` after each deploy; purge Cloudflare cache if the HTML is stale (browser TTL 4 h).
+- Full policy: `CONTRIBUTING.md` (Quality gates) and `AGENTS.md`.
 
 ## Deploy Notes
 

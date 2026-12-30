@@ -125,6 +125,17 @@ npm run dev
 - Data lives locally on your device
 - No external data transmission
 
+## 🧪 Testing & quality gates
+
+- **Unit tests**: `npm run test:run` (Vitest).
+- **Production build**: `npm run build`.
+- **E2E**: Playwright runs `e2e/editor.spec.js` and `e2e/persistence.spec.js` in CI against `astro build` + `astro preview`, not only the dev server (`E2E_BASE_URL`).
+- **Mandatory CI checks**: `build-and-test` and `e2e`. A change is not validated just because it compiles or passes unit tests — critical flows must work in a real browser on the production build.
+- **Dependency PRs**: Dependabot never auto-merges. Grouped and coupled updates (for example `@milkdown/*`) are high risk and need the full suite plus human review.
+- **Post-deploy smoke tests**: after each deploy to `tomanote.app`, verify production works (and purge the Cloudflare cache if needed).
+
+Full policy and local commands: see [CONTRIBUTING.md](./CONTRIBUTING.md#quality-gates-mandatory).
+
 ## 👥 Contributing
 
 Contributions are welcome! You can help by:
