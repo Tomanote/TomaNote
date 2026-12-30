@@ -4,7 +4,10 @@
 const STORAGE_KEYS = {
   WIDTH: "editorWidth",
   BACKGROUND: "editorBackground",
+  INDENTATION: "indentationSize",
 };
+
+const INDENTATION_OPTIONS = [2, 4, 8];
 
 const WIDTH_OPTIONS = ["default", "stretch"];
 const BG_OPTIONS = ["flat", "underline", "grid"];
@@ -24,12 +27,14 @@ export class EditorSettings {
   constructor() {
     this.widthRadios = null;
     this.bgRadios = null;
+    this.indentationRadios = null;
   }
 
   init() {
     this.setupWidthSelector();
     this.setupBackgroundSelector();
     this.setupFontSizeListener();
+    this.setupIndentationSelector();
     this.restoreSettings();
   }
 
@@ -78,6 +83,21 @@ export class EditorSettings {
     });
   }
 
+  setupIndentationSelector() {
+    this.indentationRadios = document.querySelectorAll('input[name="editor-indentation"]');
+    if (!this.indentationRadios.length) return;
+
+    this.preventLabelAutoScroll(this.indentationRadios);
+
+    this.indentationRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const selected = Array.from(this.indentationRadios).find((r) => r.checked);
+        const value = selected ? selected.id.replace("indentation-", "") : "4";
+        this.applyIndentation(value);
+      });
+    });
+  }
+
   restoreSettings() {
     const savedWidth = localStorage.getItem(STORAGE_KEYS.WIDTH);
     if (savedWidth && WIDTH_OPTIONS.includes(savedWidth)) {
@@ -89,6 +109,13 @@ export class EditorSettings {
     if (savedBg && BG_OPTIONS.includes(savedBg)) {
       this.syncRadioGroup(this.bgRadios, `bg-${savedBg}`);
       this.applyBackground(savedBg);
+    }
+
+    const savedIndentation = localStorage.getItem(STORAGE_KEYS.INDENTATION);
+    const parsedIndentation = Number(savedIndentation);
+    if (savedIndentation && INDENTATION_OPTIONS.includes(parsedIndentation)) {
+      this.syncRadioGroup(this.indentationRadios, `indentation-${parsedIndentation}`);
+      this.applyIndentation(parsedIndentation);
     }
 
     const savedFontSize = localStorage.getItem("fontSize") || "base";
@@ -127,6 +154,12 @@ export class EditorSettings {
     wrappers.forEach((wrapper) => {
       wrapper.classList.toggle("stretch", value === "stretch");
     });
+  }
+
+  applyIndentation(value) {
+    const normalized = Number(value);
+    const safe = INDENTATION_OPTIONS.includes(normalized) ? normalized : 4;
+    localStorage.setItem(STORAGE_KEYS.INDENTATION, String(safe));
   }
 
   applyBackground(value) {

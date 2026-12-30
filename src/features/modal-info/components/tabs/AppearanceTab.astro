@@ -213,5 +213,32 @@
         </div>
       </div>
     </div>
+
+    {/* Indentation size selection */}
+    <div class="grid lg:grid-cols-3 gap-4 pt-10!">
+      <div class="col-span-1">
+        <h3 class="text-(--tn-theme-accent) font-bold" data-i18n="indentation.main-title"></h3>
+        <p data-i18n="indentation.main-subtitle"></p>
+      </div>
+      <div class="col-span-2">
+        <div class="settings-form flex flex-wrap gap-x-5">
+          <div class="group flex flex-col gap-2">
+            <h4 class="mb-0! mt-3!" data-i18n="indentation.option-2"></h4>
+            <input type="radio" name="editor-indentation" class="sr-only peer" id="indentation-2" />
+            <label for="indentation-2" class="w-16 h-16! flex items-center justify-center border-2 border-(--tn-theme-accent) rounded-lg cursor-pointer peer-checked:border-(--tn-theme-contrast) peer-focus-visible:border-(--tn-color-text) peer-focus-visible:ring-2 peer-focus-visible:ring-(--tn-color-text) text-(--tn-theme-accent)">2</label>
+          </div>
+          <div class="group flex flex-col gap-2">
+            <h4 class="mb-0! mt-3!" data-i18n="indentation.option-4"></h4>
+            <input type="radio" name="editor-indentation" class="sr-only peer" id="indentation-4" checked />
+            <label for="indentation-4" class="w-16 h-16! flex items-center justify-center border-2 border-(--tn-theme-accent) rounded-lg cursor-pointer peer-checked:border-(--tn-theme-contrast) peer-focus-visible:border-(--tn-color-text) peer-focus-visible:ring-2 peer-focus-visible:ring-(--tn-color-text) text-(--tn-theme-accent)">4</label>
+          </div>
+          <div class="group flex flex-col gap-2">
+            <h4 class="mb-0! mt-3!" data-i18n="indentation.option-8"></h4>
+            <input type="radio" name="editor-indentation" class="sr-only peer" id="indentation-8" />
+            <label for="indentation-8" class="w-16 h-16! flex items-center justify-center border-2 border-(--tn-theme-accent) rounded-lg cursor-pointer peer-checked:border-(--tn-theme-contrast) peer-focus-visible:border-(--tn-color-text) peer-focus-visible:ring-2 peer-focus-visible:ring-(--tn-color-text) text-(--tn-theme-accent)">8</label>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
