@@ -30,13 +30,16 @@ export default defineConfig({
     timezoneId: "UTC",
   },
 
-  /* Start Astro dev server before all tests, reuse if already running */
-  webServer: {
-    command: "npm run dev",
-    port: 4321,
-    timeout: 60_000,
-    reuseExistingServer: true,
-  },
+  /* Start Astro dev server before all tests, reuse if already running.
+     Skip when E2E_BASE_URL is set (e.g. CI runs against a production preview). */
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: "npm run dev",
+        port: 4321,
+        timeout: 60_000,
+        reuseExistingServer: true,
+      },
 
   projects: [
     {
