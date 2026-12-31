@@ -3,6 +3,7 @@
 
 import { devLogger } from "../utils/devLogger.js";
 import { FormattingUtils } from "../utils/formatting.js";
+import { resolveIndentSize } from "../core/plugins/tabIndentPlugin.js";
 
 export class KeyboardShortcuts {
   constructor(options = {}) {
@@ -462,47 +463,37 @@ export class KeyboardShortcuts {
     });
 
     // --- Shift+Tab: Reverse indentation (outdent) on active text line
-    // Removes up to 4 leading spaces from the current line so the block shifts
-    // left, mirroring VSCode-style reverse indentation. Safe for Markdown,
-    // GFM, and legacy text tabs.
     this.registerShortcut({
       key: "Tab",
       modifiers: { shift: true, ctrl: false, alt: false, meta: false },
       label: "Shift+Tab",
       description: "shortcuts.desc.reverseIndent",
       category: "editor",
+      preventDefault: false,
       handler: (e) => {
-        // Prevent the native browser reverse focus shift out of the writing surface
-        e.preventDefault();
-
-        // Operator: target the active tab element directly (avoid stale closure)
+        const indentSize = resolveIndentSize();
         const activeInput = document.querySelector('.tab-list input[type="radio"]:checked');
         if (!activeInput) return true;
-
         const tabElement = activeInput.closest(".tab-list__item");
         if (!tabElement) return true;
-
-        // Only intercept for legacy text blocks (prose content)
         if (tabElement.dataset?.format !== "text") {
           return true;
         }
 
-        // Load the active ProseMirror view for the active tab
+        // Prevent the native browser reverse focus shift for legacy text tabs.
+        e.preventDefault();
+
         const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
         if (!activeView) return true;
-
         try {
-          // Resolve the cursor position and walk back to the start of the line
           const { selection, doc } = activeView.state;
           const $from = selection.$from;
           $from.goBlockStart();
 
-          // Read the raw text from line start up to the cursor origin
           const raw = doc.textBetween($from.start(), selection.from, "\n", " ");
           const leading = raw.match(/^\s*/)?.[0] || "";
 
-          // Remove at most 4 leading spaces from the target position
-          const toDelete = leading.slice(0, 4);
+          const toDelete = leading.slice(0, indentSize);
           if (!toDelete) return true;
 
           const tr = activeView.state.tr;
@@ -515,6 +506,7 @@ export class KeyboardShortcuts {
         return true;
       },
     });
+
   }
 
   // ===== FORMAT COMMAND ROUTING =====

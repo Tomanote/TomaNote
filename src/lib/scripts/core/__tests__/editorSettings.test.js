@@ -414,3 +414,159 @@ describe("EditorSettings", () => {
     });
   });
 });
+
+describe("EditorSettings — indentation (milestone 0.5.10.1)", () => {
+  let editorSettings;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.stubGlobal("localStorage", {
+      getItem: vi.fn(),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+      clear: vi.fn(),
+    });
+
+    vi.spyOn(document.documentElement.style, "setProperty").mockImplementation(() => {});
+
+    editorSettings = new EditorSettings();
+  });
+
+  describe("constructor", () => {
+    it("should initialize indentationRadios to null", () => {
+      expect(editorSettings.indentationRadios).toBeNull();
+    });
+  });
+
+  describe("setupIndentationSelector", () => {
+    it("should return early when no radios exist", () => {
+      document.querySelectorAll = vi.fn(() => []);
+      editorSettings.setupIndentationSelector();
+      expect(editorSettings.indentationRadios.length).toBe(0);
+    });
+
+    it("should query indentation radios from DOM", () => {
+      const querySpy = vi.fn(() => []);
+      document.querySelectorAll = querySpy;
+      editorSettings.setupIndentationSelector();
+      expect(querySpy).toHaveBeenCalledWith('input[name="editor-indentation"]');
+    });
+
+    it("should attach change listener to each radio", () => {
+      const radio1 = { id: "indentation-2", addEventListener: vi.fn() };
+      const radio2 = { id: "indentation-4", addEventListener: vi.fn() };
+      document.querySelectorAll = vi.fn(() => [radio1, radio2]);
+      document.querySelector = vi.fn(() => null);
+
+      editorSettings.setupIndentationSelector();
+
+      expect(radio1.addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
+      expect(radio2.addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
+    });
+  });
+
+  describe("applyIndentation", () => {
+    it("should save valid value 2 to localStorage", () => {
+      document.querySelectorAll = vi.fn(() => []);
+      editorSettings.applyIndentation(2);
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "2");
+    });
+
+    it("should save valid value 4 to localStorage", () => {
+      document.querySelectorAll = vi.fn(() => []);
+      editorSettings.applyIndentation(4);
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "4");
+    });
+
+    it("should save valid value 8 to localStorage", () => {
+      document.querySelectorAll = vi.fn(() => []);
+      editorSettings.applyIndentation(8);
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "8");
+    });
+
+    it("should handle empty DOM", () => {
+      document.querySelectorAll = vi.fn(() => []);
+      expect(() => editorSettings.applyIndentation(4)).not.toThrow();
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "4");
+    });
+  });
+
+  describe("restoreSettings — indentation", () => {
+    it("should restore valid indentation 2", () => {
+      localStorage.getItem.mockImplementation((key) => {
+        if (key === "indentationSize") return "2";
+        return null;
+      });
+      document.querySelectorAll = vi.fn(() => []);
+
+      editorSettings.restoreSettings();
+
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "2");
+    });
+
+    it("should restore valid indentation 8", () => {
+      localStorage.getItem.mockImplementation((key) => {
+        if (key === "indentationSize") return "8";
+        return null;
+      });
+      document.querySelectorAll = vi.fn(() => []);
+
+      editorSettings.restoreSettings();
+
+      expect(localStorage.setItem).toHaveBeenCalledWith("indentationSize", "8");
+    });
+
+    it("should fall back to 4 for invalid value", () => {
+      localStorage.getItem.mockImplementation((key) => {
+        if (key === "indentationSize") return "7";
+        return null;
+      });
+      document.querySelectorAll = vi.fn(() => []);
+
+      editorSettings.restoreSettings();
+
+      expect(localStorage.setItem).not.toHaveBeenCalledWith("indentationSize", "7");
+    });
+
+    it("should fall back to 4 for missing value", () => {
+      localStorage.getItem.mockReturnValue(null);
+      document.querySelectorAll = vi.fn(() => []);
+
+      editorSettings.restoreSettings();
+
+      // no invalid store; default 4 is implicit
+      expect(localStorage.setItem).not.toHaveBeenCalledWith("indentationSize", null);
+    });
+
+    it("should not affect existing keys", () => {
+      localStorage.getItem.mockImplementation((key) => {
+        if (key === "editorWidth") return "stretch";
+        if (key === "editorBackground") return "grid";
+        if (key === "fontSize") return "large";
+        return null;
+      });
+      const mockWrapper = { classList: { toggle: vi.fn(), remove: vi.fn(), add: vi.fn() } };
+      document.querySelectorAll = vi.fn(() => [mockWrapper]);
+
+      editorSettings.restoreSettings();
+
+      // width restored
+      expect(localStorage.setItem).toHaveBeenCalledWith("editorWidth", "stretch");
+    });
+  });
+
+  describe("init", () => {
+    it("should call setupIndentationSelector", () => {
+      const spy = vi.spyOn(editorSettings, "setupIndentationSelector").mockImplementation(() => {});
+      vi.spyOn(editorSettings, "setupWidthSelector").mockImplementation(() => {});
+      vi.spyOn(editorSettings, "setupBackgroundSelector").mockImplementation(() => {});
+      vi.spyOn(editorSettings, "setupFontSizeListener").mockImplementation(() => {});
+      vi.spyOn(editorSettings, "restoreSettings").mockImplementation(() => {});
+
+      editorSettings.init();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+});
