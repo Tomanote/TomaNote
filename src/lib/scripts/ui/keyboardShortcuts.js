@@ -517,7 +517,7 @@ export class KeyboardShortcuts {
     if (!activeInput) return;
 
     const tabElement = activeInput.closest(".tab-list__item");
-    const isMilkdown = tabElement?.dataset?.format === "markdown";
+    const isMilkdown = tabElement?.dataset?.format === "milkdown" || tabElement?.dataset?.format === "markdown";
     const tabId = activeInput.id;
 
     // Route through Milkdown for markdown tabs
@@ -597,7 +597,7 @@ export class KeyboardShortcuts {
     const activeInput = document.querySelector('.tab-list input[type="radio"]:checked');
     if (!activeInput) return false;
     const tabElement = activeInput.closest(".tab-list__item");
-    return tabElement?.dataset?.format === "markdown";
+    return tabElement?.dataset?.format === "milkdown" || tabElement?.dataset?.format === "markdown";
   }
 
   // ===== CLEANUP =====

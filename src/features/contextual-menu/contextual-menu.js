@@ -263,7 +263,7 @@ export class ContextMenu {
 
     // Route format commands through Milkdown for markdown tabs
     const tabItem = this.activeEditableElement?.closest?.(".tab-list__item");
-    const isMilkdown = tabItem?.dataset?.format === "markdown";
+    const isMilkdown = tabItem?.dataset?.format === "milkdown" || tabItem?.dataset?.format === "markdown";
     const tabId = tabItem?.querySelector?.("input")?.id;
     if (isMilkdown && tabId && window.milkdownEditor?.hasEditor(tabId)) {
       // Format commands

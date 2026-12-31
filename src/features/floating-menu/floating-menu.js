@@ -292,7 +292,7 @@ export class FloatingMenu {
     const activeTab = this.getActiveTab();
 
     // === MILKDOWN ROUTE ===
-    const isMilkdown = activeTab?.dataset?.format === "markdown";
+    const isMilkdown = activeTab?.dataset?.format === "milkdown" || activeTab?.dataset?.format === "markdown";
     const tabId = activeTab?.querySelector("input")?.id;
 
     if (isMilkdown && tabId && window.milkdownEditor?.hasEditor(tabId)) {
@@ -399,7 +399,7 @@ export class FloatingMenu {
       return;
     }
 
-    const isMilkdown = activeTab.dataset?.format === "markdown";
+    const isMilkdown = activeTab.dataset?.format === "milkdown" || activeTab.dataset?.format === "markdown";
     const tabId = activeTab.querySelector("input")?.id;
 
     // === MILKDOWN ROUTE ===

@@ -251,7 +251,7 @@ export class MobileNoteNav {
       /* focus APIs can be restricted — the save below still runs */
     }
 
-    if (item.dataset?.format === "markdown" && input) {
+    if (item.dataset?.format === "milkdown" || item.dataset?.format === "markdown" && input) {
       // Flush the live editor into the model before persisting (saveTabs
       // re-reads it too — belt and braces for the 300ms autosave debounce).
       try {

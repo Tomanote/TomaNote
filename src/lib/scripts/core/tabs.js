@@ -110,7 +110,7 @@ export class TabManager {
     return activeInput ? this.findTabById(activeInput.id) : null;
   }
 
-  createTab(name = null, content = "", isPinned = false, emoji = null, format = "markdown") {
+  createTab(name = null, content = "", isPinned = false, emoji = null, format = "milkdown") {
     if (!this.options.enableCreation) {
       this.log("⚠️  Tab creation disabled");
       return null;
@@ -121,7 +121,8 @@ export class TabManager {
     // Pin metadata migration (0.5.9.1): emojis are plain content and are
     // never persisted as pin metadata. The `emoji` argument stays in the
     // signature for call-site compatibility; it is deliberately ignored.
-    const tabData = { id, name: tabName, content, format, isPinned, emoji: null, updatedAt: Date.now() };
+    const isMilkdown = format === "markdown" || format === "milkdown";
+    const tabData = { id, name: tabName, content, format: isMilkdown ? "milkdown" : "legacy", isPinned, emoji: null, updatedAt: Date.now() };
 
     // Create an DOM Element
     const tabElement = this.createTabElement(tabData);
@@ -140,7 +141,7 @@ export class TabManager {
 
     // Focus after mount (delay to let Milkdown initialize)
     setTimeout(() => {
-      if (format === "markdown") {
+      if (isMilkdown) {
         milkdownEditor.focus(id);
       } else {
         const contentDiv = tabElement.querySelector?.(".tab-list__item--content");
@@ -199,8 +200,8 @@ export class TabManager {
       return;
     }
 
-    const isMarkdown = tabElement.dataset.format === "markdown";
-    if (!isMarkdown) {
+    const isMilkdown = tabElement.dataset.format === "milkdown" || tabElement.dataset.format === "markdown";
+    if (!isMilkdown) {
       this.log("[Milkdown] Tab is not markdown:", activeTabId, "format:", tabElement.dataset.format);
       return;
     }
@@ -341,9 +342,13 @@ export class TabManager {
       // degrade to an empty list instead of throwing or rendering a blank app.
       this.tabsData = Array.isArray(parsed) ? parsed : [];
 
-      // Migration: convert HTML content to markdown for markdown tabs
+      // Migration: convert HTML content to markdown for markdown/milkdown tabs;
+      // normalize legacy tabs (no format) to 'legacy'.
       this.tabsData.forEach((tab) => {
-        if (tab && tab.format === "markdown" && tab.content && tab.content.startsWith("<")) {
+        if (!tab) return;
+        if (tab.format === "markdown") tab.format = "milkdown";
+        if (!tab.format) tab.format = "legacy";
+        if ((tab.format === "milkdown") && tab.content && tab.content.startsWith("<")) {
           tab.content = this.htmlToMarkdown(tab.content);
         }
       });
@@ -396,7 +401,8 @@ export class TabManager {
 
   createTabElement(tabData) {
     const { id, name, content, isPinned, format } = tabData;
-    const isMarkdown = format === "markdown";
+    const isMilkdown = format === "markdown" || format === "milkdown";
+    const isLegacy = !isMilkdown;
 
     const tabElement = document.createElement("div");
     tabElement.className = "tab-list__item flex justify-start items-center flex-wrap h-auto md:ml-[5px] first:ml-0! [&:not(.pinned)_label]:relative! border border-(--tn-theme-secondary) rounded";
@@ -426,7 +432,7 @@ export class TabManager {
           </svg>
         </button>
       </label>
-      <div class="tab-list__item--content pt-20 md:pt-unset md:ml-10px z-100 md:z-10 md:ml-10px overflow-x-hidden overflow-y-scroll font-thin hidden bg-(--tn-theme-secondary) p-(--tn-padding-base)! border-0 outline-0 absolute top-0 md:top-11! md:left-2.5 md:w-[calc(100%-25px)] first:mr-2.5 border-r border-(--tn-theme-secondary)! rounded-md" ${isMarkdown ? "" : 'contenteditable="true"'}>${isMarkdown ? "" : `<div>${content || ""}</div>`}</div>
+      <div class="tab-list__item--content pt-20 md:pt-unset md:ml-10px z-100 md:z-10 md:ml-10px overflow-x-hidden overflow-y-scroll font-thin hidden bg-(--tn-theme-secondary) p-(--tn-padding-base)! border-0 outline-0 absolute top-0 md:top-11! md:left-2.5 md:w-[calc(100%-25px)] first:mr-2.5 border-r border-(--tn-theme-secondary)! rounded-md" ${isMilkdown ? "" : 'contenteditable="true"'}>${isMilkdown ? "" : `<div>${content || ""}</div>`}</div>
     `;
 
     // Hydration path: a restored or freshly created pinned tab carries its
@@ -464,14 +470,27 @@ export class TabManager {
       }
 
       // Add milkdown-editor class for markdown format tabs
-      if (isMarkdown && contentDiv.classList) {
+      if (isMilkdown && contentDiv.classList) {
         contentDiv.classList.add("milkdown-editor");
       }
     }
 
     // Store format on the element for easy access
-    if (isMarkdown && tabElement.dataset) {
-      tabElement.dataset.format = "markdown";
+    if (tabElement.dataset) {
+      tabElement.dataset.format = isMilkdown ? "milkdown" : "legacy";
+    }
+
+    // Legacy pill for legacy tabs (bottom-right of content area)
+    if (isLegacy) {
+      const contentDiv = tabElement.querySelector(".tab-list__item--content");
+      if (contentDiv) {
+        const pill = document.createElement("span");
+        pill.className = "legacy-pill";
+        pill.setAttribute("data-testid", "legacy-pill");
+        pill.textContent = "#legacy";
+        pill.setAttribute("title", window.i18n?.t?.("notification.legacy-pill.tooltip") ?? "This tab uses the legacy editor. Migrate its content to a new tab before 0.6.0.");
+        contentDiv.appendChild(pill);
+      }
     }
 
     return tabElement;
@@ -491,7 +510,7 @@ export class TabManager {
       if (event.key === "Tab" && event.target.classList.contains("tab-list__item--content")) {
         // Skip for Milkdown tabs — Milkdown handles Tab internally
         const tabItem = event.target.closest(".tab-list__item");
-        if (tabItem?.dataset.format === "markdown") return;
+        if (tabItem?.dataset.format === "milkdown" || tabItem?.dataset.format === "markdown") return;
         event.preventDefault();
         document.execCommand("insertText", false, "    ");
       }
@@ -681,10 +700,10 @@ export class TabManager {
 
         if (contentEl && inputEl && spanEl) {
           const id = inputEl.id;
-          const isMarkdown = item?.dataset?.format === "markdown";
+          const isMilkdown = item?.dataset?.format === "milkdown" || item?.dataset?.format === "markdown";
           let content;
 
-          if (isMarkdown) {
+          if (isMilkdown) {
             // Strategy: prefer live editor content, then tabsData, then empty
             // The key rule: NEVER let tabsData be empty if the tab has content
             if (milkdownEditor.hasEditor(id)) {
@@ -701,7 +720,7 @@ export class TabManager {
 
           const name = spanEl.textContent;
           const isPinned = item.classList.contains("pinned");
-          const format = isMarkdown ? "markdown" : undefined;
+          const format = isMilkdown ? "milkdown" : "legacy";
           const updatedAt = previousTabs.find((tab) => tab.id === id)?.updatedAt ?? Date.now();
 
           // Pin metadata migration (0.5.9.1): emojis are never persisted.

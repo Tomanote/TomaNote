@@ -207,7 +207,7 @@ export class FloatingMenu {
 
     // Check if active tab uses Milkdown
     const activeTab = this.getActiveTab();
-    const isMilkdown = activeTab?.dataset?.format === "markdown";
+    const isMilkdown = activeTab?.dataset?.format === "milkdown" || activeTab?.dataset?.format === "markdown";
     const tabId = activeTab?.querySelector("input")?.id;
     this.log(`🔍 [DEBUG] Milkdown check: isMilkdown=${isMilkdown}, tabId=${tabId}, hasEditor=${window.milkdownEditor?.hasEditor(tabId)}`);
 

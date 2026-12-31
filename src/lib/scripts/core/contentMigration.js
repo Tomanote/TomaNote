@@ -80,7 +80,7 @@ export function detectFormat(content) {
  */
 export function isMarkdownTab(tabData) {
   if (!tabData) return false;
-  return tabData.format === "markdown";
+  return tabData.format === "markdown" || tabData.format === "milkdown";
 }
 
 /**
@@ -95,7 +95,7 @@ export function createMarkdownTabData(id, name, content = "") {
     id,
     name,
     content,
-    format: "markdown",
+    format: "milkdown",
     isPinned: false,
     updatedAt: Date.now(),
   };
