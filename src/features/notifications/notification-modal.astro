@@ -1,0 +1,24 @@
+---
+import "./notification-modal.scss";
+import "./notification-bell.scss";
+import { getLang, useTranslations } from "../../i18n/utils";
+const t = useTranslations(getLang());
+---
+
+<dialog id="notification-modal" class="notification-modal" aria-labelledby="notification-title" aria-modal="true">
+  <div class="notification-modal__backdrop" data-action="close"></div>
+  <div class="notification-modal__container" role="document">
+    <div class="notification-modal__header">
+      <h2 id="notification-title" class="notification-modal__title" data-i18n="notification.title">{t("notification.title")}</h2>
+      <button class="notification-modal__close" data-notification-close aria-label={t("notification.close")}>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="notification-modal__body">
+      <p class="notification-modal__message" data-notification-message data-i18n="notification.legacy-migration.message">{t("notification.legacy-migration.message")}</p>
+    </div>
+    <div class="notification-modal__footer">
+      <button class="notification-modal__accept" data-notification-accept type="button">{t("notification.accept")}</button>
+    </div>
+  </div>
+</dialog>

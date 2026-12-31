@@ -1,0 +1,57 @@
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--tn-theme-contrast);
+}
+.notification-bell--mobile {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 9999;
+  background: var(--tn-theme-primary-dark, #1e1e1e);
+  border-radius: 9999px;
+  padding: 0.6rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.notification-bell__dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+.notification-bell__dot--pulse {
+  animation: notification-pulse 1.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notification-bell__dot--pulse {
+    animation: none;
+  }
+}
+@keyframes notification-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.legacy-pill {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  cursor: help;
+  z-index: 5;
+}
+.tab-list__item--content {
+  position: relative;
+}

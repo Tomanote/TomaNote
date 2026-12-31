@@ -346,5 +346,11 @@
   "roadmap.release-059.5.summary": "Renewed bottom bar",
   "roadmap.release-059.5.description": "The support modal replaces the legacy tab submenu and Modo Zen moves to the left sidebar.",
   "roadmap.release-059.6.summary": "Testing",
-  "roadmap.release-059.6.description": "801 unit tests + 181 E2E tests green, with a dedicated mobile list-mode E2E contract."
+  "roadmap.release-059.6.description": "801 unit tests + 181 E2E tests green, with a dedicated mobile list-mode E2E contract.",
+  "_comment-notifications": "Notifications",
+  "notification.title": "Notification",
+  "notification.close": "Close",
+  "notification.accept": "Accept",
+  "notification.legacy-migration.message": "Please migrate the content of all legacy tabs to a new tab. Legacy editing tabs will disappear completely from the app. If you have no legacy tabs, please ignore this message.",
+  "notification.legacy-pill.tooltip": "This tab uses the legacy editor. Migrate its content to a new tab before 0.6.0."
 }

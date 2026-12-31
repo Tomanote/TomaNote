@@ -347,5 +347,11 @@
   "roadmap.release-059.5.summary": "Barra inferior renovada",
   "roadmap.release-059.5.description": "El modal de soporte sustituye al submenú heredado de pestañas y Modo Zen pasa a la barra lateral izquierda.",
   "roadmap.release-059.6.summary": "Tests",
-  "roadmap.release-059.6.description": "801 tests unitarios + 181 E2E en verde, con un contrato E2E dedicado al modo lista móvil."
+  "roadmap.release-059.6.description": "801 tests unitarios + 181 E2E en verde, con un contrato E2E dedicado al modo lista móvil.",
+  "_comment-notifications": "Notifications",
+  "notification.title": "Notificación",
+  "notification.close": "Cerrar",
+  "notification.accept": "Aceptar",
+  "notification.legacy-migration.message": "Migra el contenido de todas las pestañas heredadas a una pestaña nueva. Las pestañas de edición heredadas desaparecerán por completo de la app. Si no tienes pestañas heredadas, ignora este mensaje.",
+  "notification.legacy-pill.tooltip": "Esta pestaña usa el editor heredado. Migra su contenido a una pestaña nueva antes de la versión 0.6.0."
 }

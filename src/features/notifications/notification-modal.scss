@@ -1,0 +1,68 @@
+.notification-modal {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: 90vw;
+}
+.notification-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 0;
+  cursor: pointer;
+}
+.notification-modal__container {
+  position: relative;
+  z-index: 1;
+}
+.notification-modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.notification-modal__container {
+  background: var(--tn-theme-primary-dark, #1e1e1e);
+  color: var(--color-text, #fff);
+  border-radius: 12px;
+  padding: 1.25rem;
+  min-width: 300px;
+  max-width: 480px;
+}
+.notification-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.notification-modal__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.notification-modal__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+}
+.notification-modal__body {
+  margin-bottom: 1rem;
+}
+.notification-modal__message {
+  margin: 0;
+  line-height: 1.5;
+}
+.notification-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+.notification-modal__accept {
+  background: var(--tn-theme-contrast, #4f46e5);
+  color: var(--tn-neutral-tertiary-color, #fff);
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+}
+.notification-modal__accept:focus-visible {
+  outline: 3px solid var(--tn-color-text, #fff);
+  outline-offset: 2px;
+}

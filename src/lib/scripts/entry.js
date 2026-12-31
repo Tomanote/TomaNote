@@ -159,6 +159,7 @@ async function initializeBasicComponents() {
   // Milestone 0.5.9 backports — Desktop LeftSidebar context wrapper.
   await initializeZenMode();
   await initializeSupportModal();
+  await initializeNotificationBell();
 }
 
 async function initializeTabsSystem() {
@@ -437,6 +438,16 @@ async function initializeSupportModal() {
     await window.supportModal.init();
   } catch (error) {
     devLogger.error("❌ Error inicializando SupportModal:", error);
+  }
+}
+
+async function initializeNotificationBell() {
+  try {
+    const { NotificationBell } = await import("../../features/notifications/notification-bell.js");
+    window.notificationBell = new NotificationBell({ debug: true });
+    await window.notificationBell.init();
+  } catch (error) {
+    devLogger.error("❌ Error inicializando NotificationBell:", error);
   }
 }
 
