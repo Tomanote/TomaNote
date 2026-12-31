@@ -463,9 +463,6 @@ export class KeyboardShortcuts {
     });
 
     // --- Shift+Tab: Reverse indentation (outdent) on active text line
-    // Removes up to 4 leading spaces from the current line so the block shifts
-    // left, mirroring VSCode-style reverse indentation. Safe for Markdown,
-    // GFM, and legacy text tabs.
     this.registerShortcut({
       key: "Tab",
       modifiers: { shift: true, ctrl: false, alt: false, meta: false },
@@ -475,37 +472,21 @@ export class KeyboardShortcuts {
       preventDefault: false,
       handler: (e) => {
         const indentSize = resolveIndentSize();
-
-        // Operator: target the active tab element directly (avoid stale closure)
         const activeInput = document.querySelector('.tab-list input[type="radio"]:checked');
         if (!activeInput) return true;
-
         const tabElement = activeInput.closest(".tab-list__item");
         if (!tabElement) return true;
-
-        const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
-        if (activeView) {
-          // Markdown (and other) tabs with a live ProseMirror view are handled
-          // by the tabIndent plugin, which also calls preventDefault. Do not
-          // double-apply here; let the event propagate to the plugin.
-          return true;
-        }
-
-        // Legacy text tabs without a ProseMirror view: keep the original
-        // text-based outdent, capped by the configured size.
         if (tabElement.dataset?.format !== "text") {
-          // Markdown (and other) tabs are handled by the tabIndent plugin,
-          // which calls preventDefault itself. Do not block the event here.
           return true;
         }
 
         // Prevent the native browser reverse focus shift for legacy text tabs.
         e.preventDefault();
 
-        const legacyView = window.milkdownEditor?.getEditorView(tabElement.id);
-        if (!legacyView) return true;
+        const activeView = window.milkdownEditor?.getEditorView(tabElement.id);
+        if (!activeView) return true;
         try {
-          const { selection, doc } = legacyView.state;
+          const { selection, doc } = activeView.state;
           const $from = selection.$from;
           $from.goBlockStart();
 
@@ -515,9 +496,9 @@ export class KeyboardShortcuts {
           const toDelete = leading.slice(0, indentSize);
           if (!toDelete) return true;
 
-          const tr = legacyView.state.tr;
+          const tr = activeView.state.tr;
           tr.delete($from.start(), $from.start() + toDelete.length);
-          legacyView.dispatch(tr);
+          activeView.dispatch(tr);
         } catch (_) {
           // Silent guard: never corrupt the prose layer on offset errors
         }
@@ -525,6 +506,7 @@ export class KeyboardShortcuts {
         return true;
       },
     });
+
   }
 
   // ===== FORMAT COMMAND ROUTING =====
