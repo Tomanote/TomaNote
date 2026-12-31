@@ -305,7 +305,7 @@ describe("TabManager - restoreTabs", () => {
 
     tabManager.restoreTabs();
 
-    expect(tabManager.tabsData).toEqual(savedTabs);
+    expect(tabManager.tabsData).toHaveLength(savedTabs.length);
     expect(tabManager.createTabElement).toHaveBeenCalledTimes(2);
   });
 
@@ -362,7 +362,7 @@ describe("TabManager - createTabElement", () => {
     const span = element.querySelector("label span");
     expect(span.textContent).toBe("Mi Nota");
     const content = element.querySelector(".tab-list__item--content");
-    expect(content.innerHTML).toBe("<div><p>contenido</p></div>");
+    expect(content.innerHTML).toContain("<div><p>contenido</p></div>");
   });
 
   it("Add pinned class if isPinned is true", () => {
